@@ -244,6 +244,7 @@ export class Art {
   constructor() {
     this.image = canvas(128 * 12, 128 * 10);
     this.offset = {};
+    this.pictures = {};
     let start = 0;
     for (const name in manifest) {
       this.offset[name] = start;
@@ -275,6 +276,18 @@ export class Art {
       }
       c.restore();
     }
+  }
+  async loadPictures() {
+    await Promise.all(
+      ['menu', 'cover', 'lives', 'crushed'].map(async (name) => {
+        const img = new Image();
+        img.src = './assets/sprites/' + name + '.png';
+        try {
+          await img.decode();
+          this.pictures[name] = img;
+        } catch {}
+      }),
+    );
   }
   async load(progress) {
     let n = 0;

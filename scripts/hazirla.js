@@ -17,7 +17,10 @@ const ADMOB_APP_ID = (cfg.match(/appId:\s*'([^']+)'/) || [])[1];
 const SURUM = (cfg.match(/surum:\s*'([^']+)'/) || [])[1] || '1.0.0';
 if (
   adim === 'android' &&
-  (!ADMOB_APP_ID || !/interstitialId:\s*'ca-app-pub-/.test(cfg) || !/rewardedId:\s*'ca-app-pub-/.test(cfg))
+  (!ADMOB_APP_ID ||
+    !/interstitialId:\s*'ca-app-pub-/.test(cfg) ||
+    !/rewardedId:\s*'ca-app-pub-/.test(cfg) ||
+    !/rewardedInterstitialId:\s*'ca-app-pub-/.test(cfg))
 ) {
   console.error('HATA: AD_CONFIG kimlikleri eksik');
   process.exit(1);
@@ -29,7 +32,10 @@ if (adim === 'www') {
   fs.mkdirSync(dist, { recursive: true });
   // Sadece oyunun çalışması için gerekenler (araçlar, notlar pakete girmez)
   for (const p of ['index.html', 'lib', 'css', 'js', 'assets']) {
-    fs.cpSync(path.join(kok, p), path.join(dist, p), { recursive: true });
+    fs.cpSync(path.join(kok, p), path.join(dist, p), {
+      recursive: true,
+      filter: (source) => source !== path.join(kok, 'assets', 'src'),
+    });
   }
   const lib = path.join(dist, 'lib');
   fs.mkdirSync(lib, { recursive: true });

@@ -1,16 +1,16 @@
 import { deviceLanguage } from './lang/index.js';
 export const DEFAULT_SETTINGS = { lang: deviceLanguage(), musicOff: false, muted: false };
 export const AD_CONFIG = {
-  // Üretim kimlikleri doldurulmadan Android paketi oluşturulmaz.
-  appId: '',
-  interstitialId: '',
-  rewardedId: '',
+  appId: 'ca-app-pub-7983529419004158~6514847856',
+  interstitialId: 'ca-app-pub-7983529419004158/8903364164',
+  rewardedId: 'ca-app-pub-7983529419004158/8949439502',
+  rewardedInterstitialId: 'ca-app-pub-7983529419004158/6744104683',
   isTestMode: false,
   interstitialCooldown: 100,
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.01',
+  surum: '0.02',
   cols: 17,
   rows: 13,
   cell: 52,

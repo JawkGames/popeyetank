@@ -82,6 +82,7 @@ export class Game {
     this.respawn = 0;
     for (const p of this.shots) p.active = false;
     this.fort = 0;
+    this.map.crushed = false;
     this.wall(false);
     this.revive();
     this.mode('play');
@@ -259,6 +260,8 @@ export class Game {
       if (wall) {
         p.active = false;
         if (wall === 'lost') {
+          this.map.crushed = true;
+          this.map.revision++;
           this.mode('over');
           return;
         }

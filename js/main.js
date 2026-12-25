@@ -267,8 +267,8 @@ class Harbor extends Phaser.Scene {
   }
 }
 async function boot() {
-  await document.fonts.load('100px Lilita').catch(() => {});
-  for (const id of ['cover', 'tint']) cover($(id).getContext('2d'), art);
+  await Promise.all([art.loadPictures(), document.fonts.load('100px Lilita').catch(() => {})]);
+  for (const id of ['cover', 'tint']) cover($(id).getContext('2d'), art, 'cover');
   $('version').textContent = 'v' + C.surum;
   let sprites = 0,
     sounds = 0,
@@ -289,7 +289,8 @@ async function boot() {
   });
   await Promise.all([fill, loc.init(), art.load((v) => (sprites = v)), audio.preload((v) => (sounds = v))]);
   cover($('tint').getContext('2d'), art);
-  art.draw($('portrait').getContext('2d'), 'head', 2, 34, 34, 63);
+  if (art.pictures.lives) $('portrait').getContext('2d').drawImage(art.pictures.lives, 0, 0, 68, 68);
+  else art.draw($('portrait').getContext('2d'), 'head', 2, 34, 34, 63);
   for (let i = 0; i < C.wave; i++) $('fleet').append(document.createElement('i'));
   for (const id of [2, 3, 4]) {
     const el = document.createElement('div'),

@@ -13,6 +13,12 @@ const KINDS = {
     idKey: 'interstitialId',
     rewarded: false,
   },
+  rewardedInterstitial: {
+    prepare: 'prepareRewardInterstitialAd',
+    show: 'showRewardInterstitialAd',
+    idKey: 'rewardedInterstitialId',
+    rewarded: true,
+  },
   rewarded: {
     prepare: 'prepareRewardVideoAd',
     show: 'showRewardVideoAd',
@@ -24,7 +30,7 @@ const KINDS = {
 class AdsManager {
   constructor() {
     this.initialized = false;
-    this.ready = { interstitial: false, rewarded: false };
+    this.ready = Object.fromEntries(Object.keys(KINDS).map((key) => [key, false]));
     this.busy = false;
     this.lastInterstitialAt = 0;
     this.lastRewardAt = 0;
@@ -127,6 +133,9 @@ class AdsManager {
   /** Uzun ödüllü reklam. Ödül kazanıldıysa true. */
   showRewarded() {
     return this._show('rewarded');
+  }
+  showRewardedInterstitial() {
+    return this._show('rewardedInterstitial');
   }
 }
 
