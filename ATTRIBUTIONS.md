@@ -21,3 +21,6 @@ Effects from [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit), via the above 
 | clear | notifications/notification-success-fanfare |CC0 1.0|
 | gameover | notifications/notification-failure-low |CC0 1.0|
 | click | interface/click-button-medium |CC0 1.0|
+
+## Artwork
+The transparent source sheets in assets/src (items, tanks, hero) were generated with OpenAI Image Generation for Popeye Tank. The offline Node tool packs these sources into assets/sprites.

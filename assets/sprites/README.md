@@ -9,25 +9,18 @@ Kare kareler bitişik, satır öncelikli, boşluksuz. Önerilen kare 128 × 128 
 | enemies.png | 4 × 16 | Her biri oyuncuyla aynı düzende dört satır. İri korsan, hızlı, zırhlı, güçlü |
 | explosions.png | 8 × 1 | İlk kıvılcımdan dumana |
 | powers.png | 6 × 1 | Ispanak, çapa, saat, kürek, kalkan, can |
-| tiles.png | 6 × 1 | Çeyrek tuğla, çelik, su, saz, buz, anıt |
+| tiles.png | 6 × 1 | Tam tuğla duvar, çelik, su, saz, buz, anıt |
 | flex.png | 4 × 1 | Kol hareketi |
 | shells.png | 2 × 1 | Oyuncu, düşman |
 
 ## Kaynak dosyalardan atlas oluşturma
 
-Node 22 ve npm ci ile bağımlılıkları kur. Windows İndirilenler klasöründeki son bir saate ait PNG’leri tarih sırasıyla listelemek için `npm run sprites -- --recent` kullan. Farklı bir dizin gerekiyorsa sona dizin yolunu ekle.
+Node 22 ile proje kökünde `npm ci` ardından `npm run sprites` çalıştırılır. Araç assets/src/ içindeki üç şeffaf PNG'yi okur. Yeni dosyalar için `npm run sprites -- "items.png" "tanks.png" "hero.png"` kullanılır. Kaynaklar Android paketine girmez.
 
-```sh
-npm run sprites -- "a.png" "b.png" "c.png" "d.png"
-```
+- items.png (4 × 4) sırasıyla tuğla, çelik, su, saz, buz, anıt, ezilmiş anıt, altı güç, mermi, küçük ve büyük patlama. Oyunda duvarın dört bölgesi ayrı ayrı silinir. Mermi yukarı bakar ve atış yönüne döner.
+- tanks.png (4 × 4) satırları oyuncu, siyah, kırmızı, zırhlı. Sütunları yukarı, sağ, aşağı, sol. Dört palet karesi hareketli ışıkla üretilir. Dördüncü düşman siyah tankın macenta sürümüdür. Oyuncunun açık kapağına baş çalışma anında kodla çizilir. Araç head.png veya flex.png üretmez.
+- hero.png hem menü hem yükleme için 960 × 768 olarak paketlenir. Portreden lives.png çıkarılır. lives.png ve crushed.png 128 × 128 pikseldir.
 
-Araç dosyaları aşağıdaki adlarla assets/src/ altına kopyalar. Sonraki çalıştırmalarda `npm run sprites` yeterlidir. Android paketi kaynak sayfaları içermez.
+assets/src/layout.json dosyasında items ve tanks kesim sınırları kaynak piksel cinsindendir. columns dizisi her sütuna ayrı yatay kesim uygular. portrait can simgesinin kesim alanı ve maskesidir. alpha kırpma eşiği, tolerance kenar arka planı için kanal toleransıdır.
 
-1. items.png (4 × 4) sırasıyla tuğla, çelik, su, saz, buz, anıt, ezilmiş anıt, altı güç, mermi, küçük ve büyük patlama.
-2. tanks.png (4 × 4) satırları oyuncu, siyah, kırmızı, zırhlı. Sütunları yukarı, sağ, aşağı, sol. Tek yön pozu dört palet yuvasında tekrar kullanılır. Dördüncü düşman siyah tankın macenta sürümüdür. Oyuncunun sürücüsü kapakla örtülür. Araç head.png üretmez, 1929 başı oyun içinde çizilir.
-3. crew.png (3 × 3) sürücülü tanklar. Menü resmi buradan gelir.
-4. sailor.png (3 × 3) yönler ve portre. Yükleme resmi ve can simgesi buradan gelir.
-
-assets/src/layout.json içindeki menu, cover ve lives sıfırdan başlayan satır öncelikli kare numaralarıdır. İlk değerler varsayımdır. hatches, 128 pikselde her yön için [merkez X, merkez Y, yatay yarıçap, dikey yarıçap] tutar. alpha kırpma eşiğini, tolerance kenar arka planı için kanal toleransını belirler.
-
-Atlaslar 128 × 128 hücre kullanır. Ek tekil görseller crushed.png ve lives.png 128 × 128, menu.png ve cover.png 640 × 640 boyutundadır.
+Eski dört dosyalı aktarım için son iki girdi olarak crew.png ve sailor.png verilebilir. menu, cover ve lives bu düzende sıfır tabanlı kare numaralarıdır. hatches sürücüyü örten eski kapak maskeleridir. Son bir saatte indirilen PNG'leri listelemek için `npm run sprites -- --recent` kullanılır.

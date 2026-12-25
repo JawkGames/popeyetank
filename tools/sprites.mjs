@@ -1,4 +1,4 @@
-// npm run sprites -- items.png tanks.png crew.png sailor.png
+// npm run sprites -- items.png tanks.png hero.png
 // Purely offline build tool. Only explicitly selected PNGs are copied into the repository.
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('../assets/', import.meta.url));
 const src = join(root, 'src'),
   out = join(root, 'sprites'),
   size = 128;
-const inputs = ['items', 'tanks', 'crew', 'sailor'];
+
 const args = process.argv.slice(2);
 if (args[0] === '--recent') {
   const dir = args[1] || join(homedir(), 'Downloads');
@@ -26,8 +26,10 @@ if (args[0] === '--recent') {
     console.log(new Date(time).toISOString(), path);
   process.exit(0);
 }
-if (args.length && args.length !== 4)
-  throw Error('Expected four PNG paths in order: items, tanks, crew, sailor');
+const legacy = args.length === 4;
+const inputs = legacy ? ['items', 'tanks', 'crew', 'sailor'] : ['items', 'tanks', 'hero'];
+if (args.length && args.length !== inputs.length)
+  throw Error('Expected items, tanks, hero or items, tanks, crew, sailor');
 await mkdir(src, { recursive: true });
 await mkdir(out, { recursive: true });
 const spec = JSON.parse(await readFile(join(src, 'layout.json'), 'utf8'));
@@ -95,18 +97,22 @@ function clearMatte(buf, w, h) {
     if (i < count - w) enqueue(i + w);
   }
 }
-async function split(path, n) {
+async function split(path, n, layout) {
   const image = sharp(path).toColourspace('srgb').ensureAlpha();
   const { width, height, format } = await image.metadata();
   if (format !== 'png' || width < n || height < n) throw Error('Invalid PNG: ' + path);
+  // Irregular gutters can be tuned per column for long gun barrels.
+  const grid = layout?.width === width && layout.height === height ? layout : null;
   const sheet = [];
   for (let i = 0; i < n * n; i++) {
     const x = i % n,
       y = Math.floor(i / n);
-    const left = Math.round((width * x) / n),
-      top = Math.round((height * y) / n);
-    const w = Math.round((width * (x + 1)) / n) - left,
-      h = Math.round((height * (y + 1)) / n) - top;
+    const xs = grid?.x,
+      ys = grid?.columns?.[x] ?? grid?.y;
+    const left = xs?.[x] ?? Math.round((width * x) / n),
+      top = ys?.[y] ?? Math.round((height * y) / n);
+    const w = (xs?.[x + 1] ?? Math.round((width * (x + 1)) / n)) - left,
+      h = (ys?.[y + 1] ?? Math.round((height * (y + 1)) / n)) - top;
     const pixels = await image.clone().extract({ left, top, width: w, height: h }).raw().toBuffer();
     clearMatte(pixels, w, h);
     let l = w,
@@ -165,6 +171,24 @@ async function hatch(input, d) {
  <ellipse cx="${x}" cy="${y}" rx="${rx - 5}" ry="${ry - 5}" fill="#14273a" stroke="#99c6c8" stroke-width="2"/></svg>`);
   return png(sharp(input).composite([{ input: svg }]));
 }
+// A moving glint across the two tread strips leaves the hatch and gun untouched.
+async function tracks(input, dir, phase) {
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const cross = Math.abs((dir % 2 ? y : x) - 64);
+      const along = (dir % 2 ? x : y) - 64;
+      if (cross < 32 || cross > 46 || Math.abs(along) > 32) continue;
+      const angle = (((dir === 0 || dir === 3 ? along : -along) + phase * 4) * Math.PI) / 8;
+      const light = Math.round(
+        16 * Math.cos(angle) * Math.min(1, (cross - 32) / 4, (46 - cross) / 4, (32 - Math.abs(along)) / 5),
+      );
+      const p = 4 * (y * size + x);
+      if (data[p + 3] < 240 || data[p + 1] < 20) continue;
+      for (let k = p; k < p + 3; k++) data[k] = Math.max(0, Math.min(255, data[k] + light));
+    }
+  return png(sharp(data, { raw: info }));
+}
 async function tanks(sheet) {
   const player = [],
     enemies = [];
@@ -172,10 +196,10 @@ async function tanks(sheet) {
     for (let d = 0; d < 4; d++) {
       const row = type === 4 ? 1 : type;
       let tank = await fit(sheet[row * 4 + d]);
-      if (type === 0) tank = await hatch(tank, d);
+      if (type === 0 && legacy) tank = await hatch(tank, d);
       if (type === 4) tank = await recolor(tank, '#f22baf');
-      // Each source direction has one pose. Reuse it across the tread slots.
-      for (let frame = 0; frame < 4; frame++) (type ? enemies : player).push(tank);
+
+      for (let frame = 0; frame < 4; frame++) (type ? enemies : player).push(await tracks(tank, d, frame));
     }
   await pack('player', 4, player);
   await pack('enemies', 4, enemies);
@@ -198,20 +222,47 @@ async function items(sheet) {
     [15, 106, 0.2],
   ]) {
     const scaled = await fit(sheet[index], extent);
-    const pos = (size - extent) / 2;
+    const pos = Math.floor((size - extent) / 2);
     const frame = await png(blank(size, size).composite([{ input: scaled, left: pos, top: pos }]));
     frames.push(await png(sharp(frame).linear([1, 1, 1, opacity], [0, 0, 0, 0])));
   }
   await pack('explosions', 8, frames);
 }
 const paths = inputs.map((name, i) => (args.length ? resolve(args[i]) : join(src, name + '.png')));
-await items(await split(paths[0], 4));
-await tanks(await split(paths[1], 4));
-const crew = await split(paths[2], 3),
-  sailor = await split(paths[3], 3);
-outputs.set('menu', await fit(crew[spec.menu], 640));
-outputs.set('cover', await fit(sailor[spec.cover], 640));
-outputs.set('lives', await fit(sailor[spec.lives]));
+await items(await split(paths[0], 4, legacy ? null : spec.items));
+await tanks(await split(paths[1], 4, legacy ? null : spec.tanks));
+if (legacy) {
+  const crew = await split(paths[2], 3),
+    sailor = await split(paths[3], 3);
+  outputs.set('menu', await fit(crew[spec.menu], 640));
+  outputs.set('cover', await fit(sailor[spec.cover], 640));
+  outputs.set('lives', await fit(sailor[spec.lives]));
+} else {
+  const hero = sharp(paths[2]);
+  const { width, height, format } = await hero.metadata();
+  if (format !== 'png') throw Error('Hero must be PNG');
+  const wide = await hero
+    .clone()
+    .resize({ width: 960, withoutEnlargement: true })
+    .png({ palette: true, effort: 8, dither: 0.3 })
+    .toBuffer();
+  outputs.set('menu', wide);
+  outputs.set('cover', wide);
+  const { left, top, width: w, height: h, outline } = spec.portrait;
+  const mask = Buffer.from(
+    `<svg width="${w}" height="${h}" viewBox="${left} ${top} ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><path fill="white" d="${outline}"/></svg>`,
+  );
+  const face =
+    width === 1402 && height === 1122
+      ? await png(
+          hero
+            .clone()
+            .extract({ left, top, width: w, height: h })
+            .composite([{ input: mask, blend: 'dest-in' }]),
+        )
+      : wide;
+  outputs.set('lives', await fit(face));
+}
 for (const [i, name] of inputs.entries()) {
   const dest = join(src, name + '.png');
   if (paths[i] !== dest) await copyFile(paths[i], dest);

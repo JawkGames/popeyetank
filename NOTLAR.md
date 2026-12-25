@@ -1,4 +1,4 @@
-# Popeye Tank · v0.02
+# Popeye Tank · v0.03
 
 17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.
 
@@ -24,6 +24,8 @@ Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 
 Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile duraklatma, O ile tarayıcı tam ekranı. Hoparlör sırası müziksiz, sessiz, tüm sesler açık.
 
 ## Geçmiş
+
+v0.03 — Şeffaf arazi ve tank atlasları, macenta korsan, dönen mermi, geniş kapak ve can portresi eklendi. Palet ışığı dört karede hareket eder. PNG yoksa kod çizimleri kullanılır.
 
 v0.02 — Dört AdMob kimliği, ödüllü geçiş desteği, daha büyük tanklar, önbellekli iskele zemini ve PNG atlas aracı eklendi. Kaynak PNG sayfaları henüz eklenmedi.
 

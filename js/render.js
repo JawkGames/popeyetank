@@ -4,6 +4,9 @@ import { canvas, oval, box, poly, grad, ink, cream, gold, paint } from './sprite
 const S = C.cell,
   W = S * C.cols,
   H = S * C.rows;
+// Hatch offsets in screen pixels for the four original overhead poses.
+const headX = [0, -4, 0, 5],
+  headY = [2, -5, -12, -5];
 export function cover(c, art, picture = 'menu') {
   c.lineJoin = c.lineCap = 'round';
   c.fillStyle = grad(c, 0, 470, '#1aa8c9', '#fff0aa');
@@ -51,7 +54,10 @@ export function cover(c, art, picture = 'menu') {
   for (let i = 0; i < 14; i++) oval(c, 48 * i, 514 + 61 * Math.sin(i * 1.2), 46, 38, '#f6ffef', 0);
   const hero = art.pictures[picture] || art.pictures.menu || art.pictures.cover;
   if (hero) {
-    c.drawImage(hero, 12, 65, 595, 595);
+    const scale = Math.min(620 / hero.width, 595 / hero.height);
+    const w = hero.width * scale,
+      h = hero.height * scale;
+    c.drawImage(hero, 316 - w / 2, 645 - h, w, h);
   } else {
     // Riveted tank in three-quarter profile
     c.save();
@@ -170,7 +176,17 @@ export class Renderer {
       const x = ((i % C.cols) + 0.5) * S,
         y = (Math.floor(i / C.cols) + 0.5) * S,
         t = m.type[i];
-      if (t === 'b') {
+      if (t === 'b' && this.art.loaded.has('tiles')) {
+        // Keep the full brick pattern continuous as each quadrant breaks away.
+        c.save();
+        c.beginPath();
+        for (let q = 0; q < 4; q++)
+          if (m.mask[i] & (1 << q))
+            c.rect(x - S / 2 + ((q % 2) * S) / 2, y - S / 2 + ((q >> 1) * S) / 2, S / 2, S / 2);
+        c.clip();
+        this.art.draw(c, 'tiles', 0, x, y, S);
+        c.restore();
+      } else if (t === 'b') {
         for (let j = 0; j < 4; j++)
           if (m.mask[i] & (1 << j))
             this.art.draw(
@@ -230,7 +246,8 @@ export class Renderer {
       );
       c.globalAlpha = 1;
       if (!i) {
-        a.draw(c, 'head', t.d, x, y - 4, 37);
+        if (a.loaded.has('player')) a.draw(c, 'head', t.d, x + headX[t.d], y + headY[t.d], 34);
+        else a.draw(c, 'head', t.d, x, y - 4, 37);
         if (game.flex > 0) {
           const phase = 1 - game.flex / C.flex;
           a.draw(c, 'flex', Math.floor(phase * 12) % 4, x + 19, y - 18, 44);
@@ -247,7 +264,12 @@ export class Renderer {
     }
     for (let i = 0; i < game.shots.length; i++) {
       const p = game.shots[i];
-      if (p.active) a.draw(c, 'shells', +p.enemy, (p.x + 0.5) * S, (p.y + 0.5) * S, p.steel ? 20 : 15);
+      if (!p.active) continue;
+      c.save();
+      c.translate((p.x + 0.5) * S, (p.y + 0.5) * S);
+      c.rotate((p.d * Math.PI) / 2);
+      a.draw(c, 'shells', +p.enemy, 0, 0, p.steel ? 20 : 15);
+      c.restore();
     }
     for (let i = 0; i < game.effects.length; i++) {
       const f = game.effects[i];

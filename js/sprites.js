@@ -245,6 +245,7 @@ export class Art {
     this.image = canvas(128 * 12, 128 * 10);
     this.offset = {};
     this.pictures = {};
+    this.loaded = new Set();
     let start = 0;
     for (const name in manifest) {
       this.offset[name] = start;
@@ -299,6 +300,7 @@ export class Art {
         try {
           await img.decode();
           this.compile(name, img);
+          this.loaded.add(name);
         } catch {}
         progress(++n / names.length);
       }),
