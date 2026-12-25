@@ -1,0 +1,18 @@
+export default {
+  play: 'Neues Spiel',
+  continue: 'Weiter',
+  language: 'Sprache',
+  stage: 'Level',
+  score: 'Punkte',
+  best: 'Rekord',
+  ready: 'ACHTUNG, FERTIG!',
+  paused: 'PAUSE',
+  resume: 'Weiter',
+  menu: 'Hauptmenü',
+  clear: 'LEVEL GESCHAFFT!',
+  stageScore: 'Levelpunkte',
+  next: 'Nächstes Level',
+  gameover: 'SPIEL VORBEI',
+  adFail: 'Die Werbung ist noch nicht bereit. Versuch es gleich noch einmal.',
+  extraLife: '+1 LEBEN!',
+};

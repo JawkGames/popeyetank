@@ -1,0 +1,18 @@
+export default {
+  play: 'নতুন খেলা',
+  continue: 'চালিয়ে যাও',
+  language: 'ভাষা',
+  stage: 'ধাপ',
+  score: 'স্কোর',
+  best: 'সেরা',
+  ready: 'তৈরি হও!',
+  paused: 'বিরতি',
+  resume: 'চালিয়ে যাও',
+  menu: 'মূল মেনু',
+  clear: 'ধাপ সম্পূর্ণ!',
+  stageScore: 'ধাপের স্কোর',
+  next: 'পরের ধাপ',
+  gameover: 'খেলা শেষ',
+  adFail: 'বিজ্ঞাপন এখনো তৈরি নয়। একটু পরে আবার চেষ্টা করো।',
+  extraLife: '+১ জীবন!',
+};

@@ -1,0 +1,18 @@
+export default {
+  play: 'はじめから',
+  continue: 'つづきから',
+  language: '言語',
+  stage: 'ステージ',
+  score: 'スコア',
+  best: 'ベスト',
+  ready: 'よーい！',
+  paused: 'ポーズ',
+  resume: 'つづける',
+  menu: 'メインメニュー',
+  clear: 'ステージクリア！',
+  stageScore: 'ステージスコア',
+  next: '次のステージ',
+  gameover: 'ゲームオーバー',
+  adFail: '広告の準備ができていません。少し待ってもう一度どうぞ。',
+  extraLife: '1UP！',
+};

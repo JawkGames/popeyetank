@@ -1,0 +1,18 @@
+export default {
+  play: 'Permainan Baru',
+  continue: 'Lanjutkan',
+  language: 'Bahasa',
+  stage: 'Level',
+  score: 'Skor',
+  best: 'Rekor',
+  ready: 'BERSIAP!',
+  paused: 'JEDA',
+  resume: 'Lanjutkan',
+  menu: 'Menu Utama',
+  clear: 'LEVEL SELESAI!',
+  stageScore: 'Skor level',
+  next: 'Level Berikutnya',
+  gameover: 'PERMAINAN SELESAI',
+  adFail: 'Iklan belum siap. Coba lagi sebentar.',
+  extraLife: '+1 NYAWA!',
+};

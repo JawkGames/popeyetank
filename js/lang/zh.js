@@ -1,0 +1,18 @@
+export default {
+  play: '新游戏',
+  continue: '继续',
+  language: '语言',
+  stage: '关卡',
+  score: '分数',
+  best: '最高分',
+  ready: '准备！',
+  paused: '已暂停',
+  resume: '继续',
+  menu: '主菜单',
+  clear: '过关！',
+  stageScore: '本关得分',
+  next: '下一关',
+  gameover: '游戏结束',
+  adFail: '广告尚未准备好，请稍后再试。',
+  extraLife: '+1 条命！',
+};

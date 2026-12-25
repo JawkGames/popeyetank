@@ -1,0 +1,18 @@
+export default {
+  play: '새 게임',
+  continue: '이어하기',
+  language: '언어',
+  stage: '스테이지',
+  score: '점수',
+  best: '최고 기록',
+  ready: '준비!',
+  paused: '일시정지',
+  resume: '계속하기',
+  menu: '메인 메뉴',
+  clear: '스테이지 클리어!',
+  stageScore: '스테이지 점수',
+  next: '다음 스테이지',
+  gameover: '게임 오버',
+  adFail: '광고가 아직 준비되지 않았어요. 잠시 후 다시 시도하세요.',
+  extraLife: '목숨 +1!',
+};

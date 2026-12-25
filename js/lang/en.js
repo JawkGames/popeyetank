@@ -1,0 +1,18 @@
+export default {
+  play: 'New Game',
+  continue: 'Continue',
+  language: 'Language',
+  stage: 'Stage',
+  score: 'Score',
+  best: 'Best',
+  ready: 'GET READY!',
+  paused: 'PAUSED',
+  resume: 'Resume',
+  menu: 'Main Menu',
+  clear: 'STAGE CLEAR!',
+  stageScore: 'Stage score',
+  next: 'Next Stage',
+  gameover: 'GAME OVER',
+  adFail: 'The ad is not ready. Try again shortly.',
+  extraLife: '+1 LIFE!',
+};

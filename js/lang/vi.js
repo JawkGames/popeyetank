@@ -1,0 +1,18 @@
+export default {
+  play: 'Chơi mới',
+  continue: 'Tiếp tục',
+  language: 'Ngôn ngữ',
+  stage: 'Màn',
+  score: 'Điểm',
+  best: 'Kỷ lục',
+  ready: 'SẴN SÀNG!',
+  paused: 'TẠM DỪNG',
+  resume: 'Tiếp tục',
+  menu: 'Menu chính',
+  clear: 'QUA MÀN!',
+  stageScore: 'Điểm màn này',
+  next: 'Màn tiếp theo',
+  gameover: 'KẾT THÚC',
+  adFail: 'Quảng cáo chưa sẵn sàng. Hãy thử lại sau giây lát.',
+  extraLife: '+1 MẠNG!',
+};

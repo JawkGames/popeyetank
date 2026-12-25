@@ -1,0 +1,18 @@
+export default {
+  play: 'Yeni Oyun',
+  continue: 'Devam Et',
+  language: 'Dil',
+  stage: 'Bölüm',
+  score: 'Skor',
+  best: 'Rekor',
+  ready: 'HAZIR OL!',
+  paused: 'DURAKLATILDI',
+  resume: 'Devam Et',
+  menu: 'Ana Menü',
+  clear: 'BÖLÜM TAMAM!',
+  stageScore: 'Bölüm skoru',
+  next: 'Sonraki Bölüm',
+  gameover: 'OYUN BİTTİ',
+  adFail: 'Reklam hazır değil. Birazdan tekrar dene.',
+  extraLife: '+1 CAN!',
+};

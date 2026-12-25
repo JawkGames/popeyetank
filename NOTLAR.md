@@ -1,0 +1,28 @@
+# Popeye Tank · v0.01
+
+17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.
+
+|Tank|Can|Kare/sn|Mermi kare/sn|Puan|
+|---|---:|---:|---:|---:|
+|Denizci|3 hak|3,65|8 → 13|—|
+|İri korsan|1|1,42|4,7|100|
+|Hızlı|1|2,45|5,5|200|
+|Zırhlı|4|1,14|5,4|300|
+|Güçlü|1|1,68|8|400|
+
+Üs tek düşman isabetinde düşer. Tuğlanın dört parçası ayrı kırılır. Çeliği üçüncü yükseltme ve güçlü korsan deler. Mermiler sudan geçer. Sazlar tankları örter. Buzda 0,44 saniye kayma vardır.
+
+Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 500 puan verir.
+
+- Ispanak sırayla hızlı mermi, aynı anda iki mermi ve çelik delme verir. Koruma 4 saniye, kas gösterisi 1,2 saniye. Ölünce yükseltmeler sıfırlanır.
+- Çapa ekrandaki rakipleri yok eder. Saat 9 saniye dondurur.
+- Kürek 15 saniye çelik siper kurar. Ardından tuğla siper yenilenir.
+- Kalkan 10 saniye korur. Can bir hak ekler.
+- Yeniden doğma 1,25 saniye, doğuş koruması 3 saniye. Oyun başına bir ödüllü devam, bir can ve onarılmış üs verir.
+- Bölüm arası reklam beklemesi 100 saniye, ödül sonrası sessiz aralık 60 saniye.
+
+Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile duraklatma, O ile tarayıcı tam ekranı. Hoparlör sırası müziksiz, sessiz, tüm sesler açık.
+
+## Geçmiş
+
+v0.01 — İlk sürüm.

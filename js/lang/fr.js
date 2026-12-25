@@ -1,0 +1,18 @@
+export default {
+  play: 'Nouvelle partie',
+  continue: 'Continuer',
+  language: 'Langue',
+  stage: 'Niveau',
+  score: 'Score',
+  best: 'Record',
+  ready: 'PRÊT ?',
+  paused: 'PAUSE',
+  resume: 'Reprendre',
+  menu: 'Menu principal',
+  clear: 'NIVEAU TERMINÉ !',
+  stageScore: 'Score du niveau',
+  next: 'Niveau suivant',
+  gameover: 'PARTIE TERMINÉE',
+  adFail: 'La pub n’est pas prête. Réessaie dans un instant.',
+  extraLife: '+1 VIE !',
+};

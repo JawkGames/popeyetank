@@ -1,0 +1,358 @@
+import { C, tanks, waves, powers } from './config.js';
+import { Tiles, index, HOME } from './tiles.js';
+const X = [0, 1, 0, -1],
+  Y = [-1, 0, 1, 0],
+  abs = Math.abs,
+  round = Math.round;
+const pool = (n) => Array.from({ length: n }, () => ({ active: false }));
+const free = (p) => {
+  for (let i = 0; i < p.length; i++) if (!p[i].active) return p[i];
+};
+const near = (t, x, y, r) => abs(t.x - x) < r && abs(t.y - y) < r;
+const { rows: H, cols: W } = C;
+export class Game {
+  constructor(audio, save, notify) {
+    this.audio = audio;
+    this.save = save;
+    this.notify = notify;
+    this.units = pool(1 + C.limit);
+    this.hero = this.units[0];
+    this.shots = pool(C.ammo);
+    this.effects = pool(C.fx);
+    this.items = pool(C.wave / C.dropEvery);
+    this.state = 'menu';
+  }
+  mode(state) {
+    this.state = state;
+    this.notify(state);
+  }
+  start() {
+    this.score = this.rank = 0;
+    this.lives = C.lives;
+    this.used = false;
+    this.stage = 0;
+    this.next();
+  }
+  next() {
+    for (const list of [this.units, this.shots, this.effects, this.items])
+      for (const a of list) a.active = false;
+    this.map = new Tiles(++this.stage);
+    this.tally = new Uint8Array(tanks.length);
+    this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
+    this.initial = this.score;
+    this.ready = C.intro;
+    this.revive();
+    this.mode('intro');
+  }
+  place(t, type, x, y, d, flash = false) {
+    t.type = type;
+    t.x = x;
+    t.y = y;
+    t.d = d;
+    t.hp = tanks[type].hp;
+    t.active = true;
+    t.cool = type ? tanks[type].delay : 0;
+    t.shield = type ? 0 : C.grace;
+    t.walk = t.slide = t.hurt = 0;
+    t.last = -1;
+    t.flash = flash;
+    t.stuck = false;
+    t.moving = false;
+  }
+  occupied(t, x, y) {
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (t !== u && u.active && near(u, x, y, C.radius * 2)) return true;
+    }
+    return false;
+  }
+  revive() {
+    for (let n = 0; n < W * H; n++) {
+      const x = (C.start + n) % W,
+        y = H - 1 - Math.floor(n / W);
+      if (this.map.open(x, y) && !this.occupied(this.hero, x, y)) {
+        this.place(this.hero, 0, x, y, 0);
+        return;
+      }
+    }
+  }
+  continue() {
+    this.used = true;
+    this.lives = 1;
+    this.respawn = 0;
+    for (const p of this.shots) p.active = false;
+    this.fort = 0;
+    this.wall(false);
+    this.revive();
+    this.mode('play');
+  }
+  wall(on) {
+    this.map.fort(on);
+    for (const t of this.units)
+      if (t.active && !this.map.open(round(t.x), round(t.y))) {
+        if (t.type) this.kill(t);
+        else this.revive();
+      }
+  }
+  launch() {
+    const j = Math.floor(Math.random() * C.ports.length);
+    for (let i = 0; i < C.ports.length; i++) {
+      const x = C.ports[(j + i) % C.ports.length];
+      if (this.occupied(null, x, 0)) continue;
+      const wave = waves[Math.min(waves.length - 1, Math.floor((this.stage - 1) / C.waveSpan))];
+      this.place(free(this.units), +wave[this.sent % wave.length], x, 0, 2, ++this.sent % C.dropEvery === 0);
+      this.count++;
+      this.spawn = Math.max(C.minSpawn, C.spawn - C.ramp * this.stage);
+      this.burst(x, 0, 1);
+      break;
+    }
+  }
+  ai(t) {
+    const x = round(t.x),
+      y = round(t.y),
+      i = index(x, y);
+    // Siper önünde namluyu sabit tut ve geçit aç.
+    if (t.stuck) {
+      const ax = x + X[t.d],
+        ay = y + Y[t.d];
+      const front = ax >= 0 && ax < W && ay >= 0 && ay < H ? this.map.type[index(ax, ay)] : null;
+      if (front === 'b' || front === 'H' || (front === 's' && tanks[t.type].steel)) return t.d;
+    }
+    if (!t.stuck && (x !== t.x || y !== t.y || t.last === i)) return t.d;
+    t.last = i;
+    const goal = this.hero.active && Math.random() < C.heroChance ? this.hero : null;
+    const gx = goal ? round(goal.x) : C.base,
+      gy = goal ? round(goal.y) : H - 1;
+    let dir = t.d,
+      best = -Infinity;
+    for (let d = 0; d < 4; d++) {
+      const a = x + X[d],
+        b = y + Y[d],
+        tile = this.map.type[index(a, b)];
+      if (a < 0 || b < 0 || a >= W || b >= H) continue;
+      let value = Math.random();
+      if (this.occupied(t, a, b)) value -= C.blockCost;
+      if (!this.map.open(a, b)) {
+        if (tile !== 'b' && tile !== 'H' && !(tile === 's' && tanks[t.type].steel)) continue;
+        value -= C.wallCost;
+      }
+      if (d === t.d) value += t.stuck ? -1 : C.turn;
+      if ((gx - x) * X[d] + (gy - y) * Y[d] > 0) value += C.hunt;
+      if ((a === gx && b === gy) || index(a, b) === HOME) value += C.aimBonus;
+      if (value > best) {
+        best = value;
+        dir = d;
+      }
+    }
+    return dir;
+  }
+  move(t, d, dt) {
+    const speed = tanks[t.type].speed * dt;
+    t.moving = false;
+    if (d < 0) {
+      t.slide -= dt;
+      if (t.slide <= 0) return;
+      d = t.d;
+    } else if (this.map.type[index(t.x, t.y)] === 'i') t.slide = C.slide;
+    let x = round(t.x),
+      y = round(t.y);
+    if ((d ^ t.d) & 1) {
+      const gap = t.d % 2 ? x - t.x : y - t.y;
+      if ((abs(gap) <= C.snap || t.stuck) && !this.occupied(t, x, y)) {
+        t.x = x;
+        t.y = y;
+      } else d = t.d;
+    }
+    t.d = d;
+    const dist = (x - t.x) * X[d] + (y - t.y) * Y[d];
+    const step = dist > 0 ? Math.min(speed, dist) : speed;
+    const nx = t.x + X[d] * step,
+      ny = t.y + Y[d] * step;
+    t.stuck = (dist <= 0 && !this.map.open(x + X[d], y + Y[d])) || this.occupied(t, nx, ny);
+    if (t.stuck) return;
+    t.x = dist > 0 && dist <= speed ? x : nx;
+    t.y = dist > 0 && dist <= speed ? y : ny;
+    t.walk += step * C.track;
+    t.moving = true;
+  }
+  shoot(t) {
+    if (t.cool > 0) return;
+    const enemy = t.type !== 0,
+      s = tanks[t.type];
+    if (!enemy) {
+      let n = 0;
+      for (let i = 0; i < this.shots.length; i++) if (this.shots[i].active && !this.shots[i].enemy) n++;
+      if (n >= (this.rank >= 2 ? 2 : 1)) return;
+    }
+    const p = free(this.shots);
+    if (!p) return;
+    p.active = true;
+    p.enemy = enemy;
+    p.d = t.d;
+    p.steel = enemy ? s.steel : this.rank === 3;
+    p.speed = !enemy && this.rank ? C.fastShot : s.shot;
+    p.x = t.x + X[t.d] * C.muzzle;
+    p.y = t.y + Y[t.d] * C.muzzle;
+    t.cool = enemy ? s.delay + Math.random() * C.fireJitter : this.rank >= 2 ? C.doubleRate : C.fire;
+    this.audio.play('pump', enemy ? 0.18 : 0.58, enemy ? 0.66 : 1.15);
+  }
+  burst(x, y, kind = 0) {
+    const f = free(this.effects);
+    if (!f) return;
+    f.x = x;
+    f.y = y;
+    f.kind = kind;
+    f.age = 0;
+    f.active = true;
+  }
+  award(n) {
+    this.score += n;
+    this.save.setHiScore(this.score);
+  }
+  kill(t) {
+    t.active = false;
+    this.count--;
+    this.tally[t.type]++;
+    this.award(tanks[t.type].points);
+    this.burst(t.x, t.y);
+    this.audio.play('boom', 0.46);
+    if (t.flash) {
+      const a = free(this.items);
+      if (a) {
+        a.active = true;
+        a.x = round(t.x);
+        a.y = round(t.y);
+        a.life = C.expiry;
+        a.id = Math.floor(Math.random() * powers.length);
+      }
+    }
+  }
+  hit(t) {
+    if (t.shield > 0) {
+      this.audio.play('shield', 0.38);
+      return;
+    }
+    t.hurt = C.flash;
+    if (--t.hp) {
+      this.audio.play('crash', 0.48);
+      return;
+    }
+    if (t.type) {
+      this.kill(t);
+      return;
+    }
+    this.burst(t.x, t.y);
+    t.active = false;
+    this.rank = 0;
+    this.audio.play('die');
+    if (--this.lives === 0) this.mode('over');
+    else this.respawn = C.respawn;
+  }
+  projectile(p, dt) {
+    let left = p.speed * dt;
+    while (left > 0 && p.active) {
+      const step = Math.min(left, C.shotStep);
+      left -= step;
+      p.x += X[p.d] * step;
+      p.y += Y[p.d] * step;
+      const wall = this.map.impact(p);
+      if (wall) {
+        p.active = false;
+        if (wall === 'lost') {
+          this.mode('over');
+          return;
+        }
+        if (wall !== 'edge') {
+          this.burst(p.x, p.y, 2);
+          this.audio.play(wall === 'metal' ? 'shield' : 'crash', 0.25);
+        }
+        return;
+      }
+      for (let i = 0; i < this.shots.length; i++) {
+        const q = this.shots[i];
+        if (q.active && p.enemy !== q.enemy && near(q, p.x, p.y, C.intercept)) {
+          p.active = q.active = false;
+          this.burst(p.x, p.y, 2);
+          return;
+        }
+      }
+      for (let i = 0; i < this.units.length; i++) {
+        const t = this.units[i];
+        if (t.active && p.enemy === (i === 0) && near(t, p.x, p.y, C.hit)) {
+          p.active = false;
+          this.hit(t);
+          return;
+        }
+      }
+    }
+  }
+  take(a) {
+    a.active = false;
+    this.award(C.bonus);
+    this.audio.play(a.id === 5 ? 'life' : 'pickup');
+    const h = this.hero;
+    switch (powers[a.id]) {
+      case 'spinach':
+        this.rank = Math.min(3, this.rank + 1);
+        this.flex = C.flex;
+        h.shield = Math.max(h.shield, C.spin);
+        break;
+      case 'anchor':
+        for (const t of this.units) if (t.type && t.active) this.kill(t);
+        break;
+      case 'clock':
+        this.freeze = C.freeze;
+        break;
+      case 'shovel':
+        this.wall(true);
+        this.fort = C.fort;
+        break;
+      case 'shield':
+        h.shield = C.shield;
+        break;
+      case 'life':
+        this.lives++;
+        break;
+    }
+  }
+  tick(input) {
+    const dt = C.step;
+    if (this.state === 'intro') {
+      if ((this.ready -= dt) <= 0) this.mode('play');
+      return;
+    }
+    if (this.state !== 'play') return;
+    this.time += dt;
+    this.freeze -= dt;
+    this.flex -= dt;
+    if (this.fort > 0 && (this.fort -= dt) <= 0) this.wall(false);
+    if (!this.hero.active && (this.respawn -= dt) <= 0) this.revive();
+    if (this.count < C.limit && this.sent < C.wave && this.freeze <= 0 && (this.spawn -= dt) <= 0)
+      this.launch();
+    for (let i = 0; i < this.units.length; i++) {
+      const t = this.units[i];
+      if (!t.active || (i && this.freeze > 0)) continue;
+      t.cool -= dt;
+      t.shield -= dt;
+      t.hurt -= dt;
+      this.move(t, i ? this.ai(t) : input.dir, dt);
+      if (i || input.fire) this.shoot(t);
+    }
+    for (let i = 0; i < this.shots.length; i++) {
+      const p = this.shots[i];
+      if (p.active) this.projectile(p, dt);
+      if (this.state !== 'play') return;
+    }
+    for (let i = 0; i < this.items.length; i++) {
+      const a = this.items[i];
+      if (!a.active) continue;
+      if ((a.life -= dt) <= 0) a.active = false;
+      else if (this.hero.active && near(this.hero, a.x, a.y, C.collect)) this.take(a);
+    }
+    for (let i = 0; i < this.effects.length; i++) {
+      const f = this.effects[i];
+      if (f.active && (f.age += dt) >= C.burst) f.active = false;
+    }
+    if (this.hero.active && this.sent === C.wave && !this.count) this.mode('clear');
+  }
+}
