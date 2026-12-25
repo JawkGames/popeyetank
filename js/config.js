@@ -10,7 +10,8 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.03',
+  surum: '0.04',
+  headScale: 1.6,
   cols: 17,
   rows: 13,
   cell: 52,

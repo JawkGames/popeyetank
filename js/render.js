@@ -5,8 +5,8 @@ const S = C.cell,
   W = S * C.cols,
   H = S * C.rows;
 // Hatch offsets in screen pixels for the four original overhead poses.
-const headX = [0, -4, 0, 5],
-  headY = [2, -5, -12, -5];
+const hatchX = [0, -4, 0, 5],
+  hatchY = [6, -1, -8, -1];
 export function cover(c, art, picture = 'menu') {
   c.lineJoin = c.lineCap = 'round';
   c.fillStyle = grad(c, 0, 470, '#1aa8c9', '#fff0aa');
@@ -246,8 +246,13 @@ export class Renderer {
       );
       c.globalAlpha = 1;
       if (!i) {
-        if (a.loaded.has('player')) a.draw(c, 'head', t.d, x + headX[t.d], y + headY[t.d], 34);
-        else a.draw(c, 'head', t.d, x, y - 4, 37);
+        const body = a.loaded.has('player');
+        const size = (body ? 34 : 37) * C.headScale;
+        const hx = x + (body ? hatchX[t.d] : 0);
+        const hy = y + (body ? hatchY[t.d] : 0);
+        // Keep the chin in the hatch and the cap inside the board at the top edge.
+        const centerY = Math.max(size * 0.46, hy - size * 0.18);
+        a.draw(c, 'head', t.d, hx, centerY, size);
         if (game.flex > 0) {
           const phase = 1 - game.flex / C.flex;
           a.draw(c, 'flex', Math.floor(phase * 12) % 4, x + 19, y - 18, 44);

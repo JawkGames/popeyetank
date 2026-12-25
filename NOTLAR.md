@@ -1,4 +1,4 @@
-# Popeye Tank · v0.03
+# Popeye Tank · v0.04
 
 17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.
 
@@ -23,7 +23,22 @@ Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 
 
 Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile duraklatma, O ile tarayıcı tam ekranı. Hoparlör sırası müziksiz, sessiz, tüm sesler açık.
 
+## Görsel üretimi
+
+`npm run sprites` ile çalışan `tools/sprites.mjs`, `assets/src/` içindeki iki 4 × 4 sayfadan 128 × 128 piksellik atlas kareleri üretir. hero.png menü, yükleme kapağı ve lives.png portresinin kaynağıdır. Kesim sınırları layout.json içindedir. Oyuncunun başı dört yönde kodla çizilir.
+
+## AdMob üretim kimlikleri
+
+| AD_CONFIG alanı | Kimlik |
+|---|---|
+| appId | `ca-app-pub-7983529419004158~6514847856` |
+| interstitialId | `ca-app-pub-7983529419004158/8903364164` |
+| rewardedId | `ca-app-pub-7983529419004158/8949439502` |
+| rewardedInterstitialId | `ca-app-pub-7983529419004158/6744104683` |
+
 ## Geçmiş
+
+v0.04 — Oyuncu başı 1,6 kat büyütüldü. Başın kapak hizası ve piponun koyu konturu ayarlandı. Can göstergesinde lives.png korunuyor.
 
 v0.03 — Şeffaf arazi ve tank atlasları, macenta korsan, dönen mermi, geniş kapak ve can portresi eklendi. Palet ışığı dört karede hareket eder. PNG yoksa kod çizimleri kullanılır.
 
