@@ -4,9 +4,9 @@ Kare kareler bitişik, satır öncelikli, boşluksuz. Önerilen kare 128 × 128 
 
 | Dosya | Sütun × satır | Sıra |
 |---|---|---|
-| player.png | 4 × 4 | Her satırda dört palet karesi. Yukarı, sağ, aşağı, sol. Açık kapak dahil, baş hariç |
+| player.png | 4 × 4 | Satırlar yukarı, sağ, aşağı, sol; her satırda dört palet karesi. Popeye ekipli tank (tools/crew_tanks.py) |
 | head.png | 4 × 1 | Yukarı, sağ, aşağı, sol |
-| enemies.png | 4 × 16 | Her biri oyuncuyla aynı düzende dört satır. İri korsan, hızlı, zırhlı, güçlü |
+| enemies.png | 4 × 24 | Her tür oyuncuyla aynı düzende dört satır: dalgıç, makinist, viking, dalgıç boss, makinist boss, viking boss (tools/crew_tanks.py) |
 | explosions.png | 8 × 1 | İlk kıvılcımdan dumana |
 | powers.png | 6 × 1 | Ispanak, çapa, saat, kürek, kalkan, can |
 | tiles.png | 6 × 1 | Tam tuğla duvar, çelik, su, saz, buz, anıt |

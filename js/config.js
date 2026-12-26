@@ -10,8 +10,11 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.04',
+  surum: '0.05',
   headScale: 1.6,
+  bossEvery: 5,
+  twinGap: 0.24,
+  anchorBoss: 4,
   cols: 17,
   rows: 13,
   cell: 52,
@@ -69,10 +72,17 @@ export const C = {
 // Hızlar kare/sn, süreler saniye
 export const tanks = [
   { id: 'player', speed: 3.65, hp: 1, shot: 8, color: '#26b2ca' },
-  { id: 'brute', speed: 1.42, hp: 1, shot: 4.7, delay: 1.9, points: 100, color: '#ed6341' },
-  { id: 'raider', speed: 2.45, hp: 1, shot: 5.5, delay: 1.65, points: 200, color: '#ffc436' },
-  { id: 'iron', speed: 1.14, hp: 4, shot: 5.4, delay: 1.6, points: 300, color: '#9277c9' },
-  { id: 'corsair', speed: 1.68, hp: 1, shot: 8, delay: 1.32, steel: true, points: 400, color: '#de397b' },
+  // Normal: dalgıç tankı
+  { id: 'diver', speed: 1.5, hp: 1, shot: 5, delay: 1.8, points: 100, color: '#2f9c8c' },
+  // Güçlü: makinist (pilot gözlüklü) tankı, hızlı ve iki vuruşluk
+  { id: 'mechanic', speed: 2.4, hp: 2, shot: 6.5, delay: 1.4, points: 200, color: '#9a5b34' },
+  // Daha güçlü: viking tankı, dört vuruşluk, çelik delen mermi
+  { id: 'viking', speed: 1.2, hp: 4, shot: 6, delay: 1.4, steel: true, points: 300, color: '#8a8f99' },
+  // Boss tankları: aynı ekiplerin dev, kızıl-altın hâlleri. Her C.bossEvery bölümde dalganın son tankı.
+  { id: 'diverBoss', boss: true, scale: 1.5, speed: 1.35, hp: 10, shot: 7, delay: 1.0, steel: true, twin: true, points: 1500, color: '#d8642c' },
+  { id: 'mechanicBoss', boss: true, scale: 1.5, speed: 2.0, hp: 12, shot: 8, delay: 0.85, steel: true, twin: true, points: 2000, color: '#d8642c' },
+  { id: 'vikingBoss', boss: true, scale: 1.55, speed: 1.1, hp: 16, shot: 7.5, delay: 0.75, steel: true, twin: true, points: 2500, color: '#d8642c' },
 ];
-export const waves = ['1112111311', '1121311214', '1231213412', '2134321243', '3242134342'];
+// Dalgalarda yalnız normal tanklar (1-3); boss ayrıca gelir.
+export const waves = ['1112111211', '1121211213', '1231213212', '2132321233', '3232132323'];
 export const powers = ['spinach', 'anchor', 'clock', 'shovel', 'shield', 'life'];

@@ -101,7 +101,10 @@ export class Game {
       const x = C.ports[(j + i) % C.ports.length];
       if (this.occupied(null, x, 0)) continue;
       const wave = waves[Math.min(waves.length - 1, Math.floor((this.stage - 1) / C.waveSpan))];
-      this.place(free(this.units), +wave[this.sent % wave.length], x, 0, 2, ++this.sent % C.dropEvery === 0);
+      const boss = this.stage % C.bossEvery === 0 && this.sent === C.wave - 1;
+      const type = boss ? 4 + ((this.stage / C.bossEvery - 1) % 3) : +wave[this.sent % wave.length];
+      this.place(free(this.units), type, x, 0, 2, !boss && ++this.sent % C.dropEvery === 0);
+      if (boss) this.sent++;
       this.count++;
       this.spawn = Math.max(C.minSpawn, C.spawn - C.ramp * this.stage);
       this.burst(x, 0, 1);
@@ -194,6 +197,19 @@ export class Game {
     p.speed = !enemy && this.rank ? C.fastShot : s.shot;
     p.x = t.x + X[t.d] * C.muzzle;
     p.y = t.y + Y[t.d] * C.muzzle;
+    if (enemy && s.twin) {
+      // Boss iki namludan aynı anda ateş eder.
+      const q = free(this.shots);
+      if (q) {
+        Object.assign(q, p);
+        const ox = Y[t.d] * C.twinGap,
+          oy = X[t.d] * C.twinGap;
+        p.x += ox;
+        p.y += oy;
+        q.x -= ox;
+        q.y -= oy;
+      }
+    }
     t.cool = enemy ? s.delay + Math.random() * C.fireJitter : this.rank >= 2 ? C.doubleRate : C.fire;
     this.audio.play('pump', enemy ? 0.18 : 0.58, enemy ? 0.66 : 1.15);
   }
@@ -217,7 +233,11 @@ export class Game {
     this.award(tanks[t.type].points);
     this.burst(t.x, t.y);
     this.audio.play('boom', 0.46);
-    if (t.flash) {
+    if (tanks[t.type].boss) {
+      this.burst(t.x - 0.4, t.y - 0.3);
+      this.burst(t.x + 0.4, t.y + 0.3);
+    }
+    if (t.flash || tanks[t.type].boss) {
       const a = free(this.items);
       if (a) {
         a.active = true;
@@ -301,7 +321,14 @@ export class Game {
         h.shield = Math.max(h.shield, C.spin);
         break;
       case 'anchor':
-        for (const t of this.units) if (t.type && t.active) this.kill(t);
+        for (const t of this.units)
+          if (t.type && t.active) {
+            // Çapa boss'u tek seferde yok etmez, ağır hasar verir.
+            if (tanks[t.type].boss && t.hp > C.anchorBoss) {
+              t.hp -= C.anchorBoss;
+              t.hurt = C.flash;
+            } else this.kill(t);
+          }
         break;
       case 'clock':
         this.freeze = C.freeze;

@@ -155,6 +155,7 @@ function display(state) {
       row.className = 'tally';
       panel.append(row);
       for (let i = 1; i < tanks.length; i++) {
+        if (tanks[i].boss && !game.tally[i]) continue;
         const el = document.createElement('span');
         row.append(el);
         el.append(icon('enemies', (i - 1) * 16 + 8, 75), game.tally[i] + ' × ' + tanks[i].points);

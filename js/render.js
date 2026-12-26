@@ -1,12 +1,9 @@
 import { seeded } from './cizim/lib.js';
-import { C } from './config.js';
+import { C, tanks } from './config.js';
 import { canvas, oval, box, poly, grad, ink, cream, gold, paint } from './sprites.js';
 const S = C.cell,
   W = S * C.cols,
   H = S * C.rows;
-// Hatch offsets in screen pixels for the four original overhead poses.
-const hatchX = [0, -4, 0, 5],
-  hatchY = [6, -1, -8, -1];
 export function cover(c, art, picture = 'menu') {
   c.lineJoin = c.lineCap = 'round';
   c.fillStyle = grad(c, 0, 470, '#1aa8c9', '#fff0aa');
@@ -236,29 +233,35 @@ export class Renderer {
           t.flash ? '#ff4620' : blink ? cream : '#37ffff',
         );
       if (t.hurt > 0 || (t.flash && blink)) c.globalAlpha = 0.65;
+      const spec = tanks[t.type];
       a.draw(
         c,
         i ? 'enemies' : 'player',
         (i ? (t.type - 1) * 16 : 0) + t.d * 4 + (Math.floor(t.walk) % 4),
         x,
         y,
-        S * 1.19,
+        S * 1.19 * (spec.scale || 1),
       );
       c.globalAlpha = 1;
       if (!i) {
-        const body = a.loaded.has('player');
-        const size = (body ? 34 : 37) * C.headScale;
-        const hx = x + (body ? hatchX[t.d] : 0);
-        const hy = y + (body ? hatchY[t.d] : 0);
-        // Keep the chin in the hatch and the cap inside the board at the top edge.
-        const centerY = Math.max(size * 0.46, hy - size * 0.18);
-        a.draw(c, 'head', t.d, hx, centerY, size);
+        // Ekipli Popeye tank görseli yüklenmediyse kodla çizilen baş kapağa konur.
+        if (!a.loaded.has('player')) {
+          const size = 37 * C.headScale;
+          a.draw(c, 'head', t.d, x, Math.max(size * 0.46, y - size * 0.18), size);
+        }
         if (game.flex > 0) {
           const phase = 1 - game.flex / C.flex;
           a.draw(c, 'flex', Math.floor(phase * 12) % 4, x + 19, y - 18, 44);
           if (phase < 0.5) a.draw(c, 'powers', 0, x - 20 + 40 * phase, y - 15, 31 - 38 * phase);
         }
-      } else if (t.type === 3)
+      }
+      if (i && spec.boss) {
+        // Boss can çubuğu
+        const w = S * 1.3,
+          top = y - S * 0.95;
+        box(c, x - w / 2, top, w, 8, 3, '#2a1010cc', 2);
+        box(c, x - w / 2 + 2, top + 2, (w - 4) * Math.max(0, t.hp / spec.hp), 4, 2, '#ff5a2a', 0);
+      } else if (i && spec.hp > 1)
         for (let j = 0; j < t.hp; j++) box(c, x - 15 + j * 8, y + 18, 7, 5, 1, cream, 1);
     }
     c.drawImage(this.grass, 0, 0);

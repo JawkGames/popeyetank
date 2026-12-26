@@ -233,7 +233,7 @@ function shell(c, i) {
 export const manifest = {
   player: [4, 4, tank],
   head: [4, 1, head],
-  enemies: [4, 16, tank],
+  enemies: [4, 24, tank],
   explosions: [8, 1, burst],
   powers: [6, 1, power],
   tiles: [6, 1, tile],
@@ -242,7 +242,7 @@ export const manifest = {
 };
 export class Art {
   constructor() {
-    this.image = canvas(128 * 12, 128 * 10);
+    this.image = canvas(128 * 12, 128 * 12);
     this.offset = {};
     this.pictures = {};
     this.loaded = new Set();

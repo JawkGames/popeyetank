@@ -1,16 +1,20 @@
-# Popeye Tank · v0.04
+# Popeye Tank · v0.05
 
 17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.
 
 |Tank|Can|Kare/sn|Mermi kare/sn|Puan|
 |---|---:|---:|---:|---:|
-|Denizci|3 hak|3,65|8 → 13|—|
-|İri korsan|1|1,42|4,7|100|
-|Hızlı|1|2,45|5,5|200|
-|Zırhlı|4|1,14|5,4|300|
-|Güçlü|1|1,68|8|400|
+|Popeye (oyuncu)|3 hak|3,65|8 → 13|—|
+|Dalgıç (normal)|1|1,5|5|100|
+|Makinist (güçlü, hızlı)|2|2,4|6,5|200|
+|Viking (daha güçlü, çelik deler)|4|1,2|6|300|
+|Dalgıç boss|10|1,35|7 ×2|1500|
+|Makinist boss|12|2,0|8 ×2|2000|
+|Viking boss|16|1,1|7,5 ×2|2500|
 
-Üs tek düşman isabetinde düşer. Tuğlanın dört parçası ayrı kırılır. Çeliği üçüncü yükseltme ve güçlü korsan deler. Mermiler sudan geçer. Sazlar tankları örter. Buzda 0,44 saniye kayma vardır.
+Boss: her 5. bölümde (5, 10, 15…) dalganın 20. tankı. Sırayla dalgıç, makinist, viking boss. 1,5 kat büyük çizilir, kızıl-altın renkli, üstünde can çubuğu var. İki namludan aynı anda ateş eder, çelik deler. Ölünce mutlaka güç bırakır. Çapa boss'a 4 hasar verir, tek başına öldürmez.
+
+Üs tek düşman isabetinde düşer. Tuğlanın dört parçası ayrı kırılır. Çeliği üçüncü yükseltme, viking ve bosslar deler. Mermiler sudan geçer. Sazlar tankları örter. Buzda 0,44 saniye kayma vardır.
 
 Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 500 puan verir.
 
@@ -37,6 +41,8 @@ Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile d
 | rewardedInterstitialId | `ca-app-pub-7983529419004158/6744104683` |
 
 ## Geçmiş
+
+v0.05 — Kullanıcının ekipli tank sayfası (assets/src/crew-tanks.png) eklendi: oyuncu Popeye tankı (kodla çizilen baş kalktı), düşmanlar dalgıç / makinist / viking, ekipsiz tank yok. Her 5. bölümde boss tank. tools/crew_tanks.py.
 
 v0.04 — Oyuncu başı 1,6 kat büyütüldü. Başın kapak hizası ve piponun koyu konturu ayarlandı. Can göstergesinde lives.png korunuyor.
 
