@@ -20,3 +20,5 @@ JawkGames/popeyetank, ana dal main. Güncel sürüm v0.04. Her değişiklikte js
 Can göstergesi hero.png portresinden üretilen lives.png dosyasını kullanır. Tanktaki baş js/cizim/popeye.js içinde koyu konturla çizilir. Boyut C.headScale ile, dört yönün kapak konumları js/render.js içindeki hatchX ve hatchY ile ayarlanır.
 
 AdMob kimlikleri için tek yapılandırma kaynağı js/config.js içindeki AD_CONFIG nesnesidir. appId Android manifestine aktarılır. js/ads.js interstitialId, rewardedId ve rewardedInterstitialId alanlarını kullanır. Kimlikler değişirse NOTLAR.md tablosunu güncelle.
+
+- Google Play'e otomatik yükleme (2026-12-26, tüm JawkGames oyunlarında aynı adım): Android iş akışının sonunda imzalı AAB, anahtarsız Google girişiyle (Workload Identity: Google Cloud jawk-play, hizmet hesabı github-play) Play'e üretim kanalına TASLAK yüklenir; incelemeye gönderme Play Console'dan elle. Paket adı AAB'den okunur. Depo gizliyse UPLOAD_KEYSTORE_BASE64 + UPLOAD_KEY_PASSWORD depo secret'ı olmalı (ücretsiz planda org secret gizli depoya ulaşmaz).
