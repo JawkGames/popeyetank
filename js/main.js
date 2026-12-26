@@ -4,7 +4,7 @@ import { Save } from './save.js';
 import { Localization } from './i18n.js';
 import { LANGUAGES } from './lang/index.js';
 import { AudioManager } from './audio.js';
-import { C, tanks } from './config.js';
+import { C, tanks, BOOSTS } from './config.js';
 import { Art, canvas } from './sprites.js';
 import { Renderer, cover } from './render.js';
 import { Game } from './game.js';
@@ -34,8 +34,22 @@ let selecting = false,
   lastScore = -1,
   lastLives = -1,
   lastRank = -1,
-  lastCount = -1;
+  lastCount = -1,
+  lastHot = null,
+  boostFrom = 'play';
 const indicators = [];
+const ad = (text) => (native ? '▶  ' : '') + text;
+// Ödüllü reklam: izlenirse fn çalışır, olmazsa msg'ye "reklam hazır değil" yazılır.
+async function reward(fn, msg, kind = 'showRewarded') {
+  busy = true;
+  const ok = await ads[kind]();
+  busy = false;
+  if (ok) {
+    fn();
+    if (document.hidden) pause();
+  } else if (msg) msg.textContent = t('adFail');
+  return ok;
+}
 function icon(name, index, size) {
   const cv = canvas(size, size);
   art.draw(cv.getContext('2d'), name, index, size / 2, size / 2, size);
@@ -56,6 +70,7 @@ function words() {
   for (const el of document.querySelectorAll('[data-word]')) el.textContent = t(el.dataset.word);
   $('best').textContent = '★  ' + t('best') + '  ' + save.hiScore;
   $('language').textContent = loc.info().flag + '  ' + loc.info().name;
+  $('strong').textContent = ad(t('strong'));
   soundIcon();
 }
 function hud() {
@@ -69,6 +84,14 @@ function hud() {
   if (lastCount !== n) {
     lastCount = n;
     for (let i = 0; i < C.wave; i++) $('fleet').children[i].style.opacity = i < n ? 1 : 0.16;
+  }
+  // Destek düğmesi: alınabilecek destek yoksa sönük, üs tehlikedeyse yanıp söner.
+  const left = Object.keys(BOOSTS).some((id) => game.canBoost(id)),
+    hot = !left ? 0 : game.danger() ? 2 : 1;
+  if (hot !== lastHot) {
+    lastHot = hot;
+    $('boostB').classList.toggle('none', !hot);
+    $('boostB').classList.toggle('hot', hot === 2);
   }
   for (let i = 0; i < 3; i++) {
     const a = indicators[i],
@@ -143,6 +166,29 @@ function display(state) {
       panel.append(icon('tiles', 5, 106));
       line(t('ready'));
       break;
+    case 'boost': {
+      title(t('boost'));
+      button('×', back).className = 'close';
+      const msg = line(t('boostInfo')),
+        grid = document.createElement('div');
+      grid.className = 'boosts';
+      panel.append(grid);
+      for (const id in BOOSTS) {
+        const b = BOOSTS[id],
+          free = game.canBoost(id),
+          name = t('b_' + id, { n: b.time }),
+          el = button(free ? ad(name) : '✓  ' + name, () =>
+            reward(() => {
+              game.boost(id);
+              game.mode(boostFrom);
+            }, msg),
+          );
+        el.prepend(icon('powers', b.icon, 58));
+        el.disabled = !free;
+        grid.append(el);
+      }
+      break;
+    }
     case 'pause':
       title(t('paused'));
       button(t('resume'), back, true);
@@ -160,7 +206,28 @@ function display(state) {
         row.append(el);
         el.append(icon('enemies', (i - 1) * 16 + 8, 75), game.tally[i] + ' × ' + tanks[i].points);
       }
-      line(t('stageScore') + '  ' + (game.score - game.initial));
+      const sum = line(t('stageScore') + '  ' + (game.score - game.initial)),
+        msg = line('');
+      // Reklam: bölüm skorunu 2 katına çıkar / sonraki bölüme çelik kale + kalkanla gir.
+      const twice = button(ad(t('double')), () =>
+        reward(
+          () => {
+            game.double();
+            sum.textContent = t('doubled') + '  ' + (game.score - game.initial);
+            twice.remove();
+            hud();
+          },
+          msg,
+          'showRewardedInterstitial',
+        ),
+      );
+      const ready = button(ad(t('prep', { n: C.prepFort })), () =>
+        reward(() => {
+          game.prep = true;
+          ready.remove();
+        }, msg),
+      );
+      panel.append(document.createElement('br'));
       button(
         t('next'),
         async () => {
@@ -178,23 +245,12 @@ function display(state) {
       audio.play('gameover');
       title(t('gameover'));
       line(t('score') + '  ' + game.score + '   ★  ' + t('best') + '  ' + save.hiScore);
-      if (!game.used) {
-        const msg = line(t('extraLife'));
-        button(
-          (native ? '▶  ' : '') + t('continue'),
-          async () => {
-            busy = true;
-            const ok = await ads.showRewarded();
-            busy = false;
-            if (ok) {
-              game.continue();
-              if (document.hidden) pause();
-            } else msg.textContent = t('adFail');
-          },
-          true,
-        );
-      }
-      button(t('play'), () => game.start(), game.used);
+      const msg = line(game.used ? '' : t('extraLife'));
+      if (!game.used) button(ad(t('continue')), () => reward(() => game.continue(), msg), true);
+      // Reklam: bu bölümü 3 canla baştan oyna (her oyun bitişinde).
+      button(ad(t('retry', { n: game.stage })), () => reward(() => game.retry(), msg), game.used);
+      panel.append(document.createElement('br'));
+      button(t('play'), () => game.start());
       button(t('menu'), menu);
       break;
   }
@@ -213,6 +269,7 @@ function back() {
     selecting = false;
     shade.hidden = true;
   } else if (game.state === 'pause') game.mode(prior);
+  else if (game.state === 'boost') game.mode(boostFrom);
   else if (game.state === 'over' || game.state === 'clear') game.mode('menu');
   else pause();
 }
@@ -231,6 +288,16 @@ document.addEventListener('visibilitychange', () => background(document.hidden))
 document.addEventListener('pause', () => background(true));
 document.addEventListener('resume', () => background(false));
 $('pause').onclick = pause;
+$('boostB').onclick = () => {
+  if (busy || (game.state !== 'play' && game.state !== 'intro')) return;
+  input.reset();
+  boostFrom = game.state;
+  game.mode('boost');
+};
+// Ana menü: reklam izle, ★ seviye ve ek canla başla.
+$('strong').onclick = () => {
+  if (!busy) reward(() => game.start(true), null);
+};
 $('full').onclick = fullscreen;
 $('play').onclick = () => game.start();
 $('language').onclick = languages;
@@ -293,6 +360,7 @@ async function boot() {
   if (art.pictures.lives) $('portrait').getContext('2d').drawImage(art.pictures.lives, 0, 0, 68, 68);
   else art.draw($('portrait').getContext('2d'), 'head', 2, 34, 34, 63);
   for (let i = 0; i < C.wave; i++) $('fleet').append(document.createElement('i'));
+  $('boostB').prepend(icon('powers', 0, 64));
   for (const id of [2, 3, 4]) {
     const el = document.createElement('div'),
       num = document.createElement('b');

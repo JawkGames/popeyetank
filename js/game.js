@@ -1,4 +1,4 @@
-import { C, tanks, waves, powers } from './config.js';
+import { C, tanks, waves, powers, BOOSTS } from './config.js';
 import { Tiles, index, HOME } from './tiles.js';
 const X = [0, 1, 0, -1],
   Y = [-1, 0, 1, 0],
@@ -26,12 +26,70 @@ export class Game {
     this.state = state;
     this.notify(state);
   }
-  start() {
-    this.score = this.rank = 0;
-    this.lives = C.lives;
-    this.used = false;
+  start(strong = false) {
+    this.score = 0;
+    this.rank = strong ? C.strongRank : 0;
+    this.lives = C.lives + (strong ? C.strongLives : 0);
+    this.used = this.prep = false;
     this.stage = 0;
     this.next();
+  }
+  // Reklam: bu bölümü 3 canla baştan oynat (skor bölüm başındaki değerine döner).
+  retry() {
+    this.score = this.initial;
+    this.lives = C.lives;
+    this.rank = 0;
+    this.stage--;
+    this.next();
+  }
+  // Reklam: bölüm skorunu ikiye katla (bölüm sonunda bir kez).
+  double() {
+    this.doubled = true;
+    this.award(this.score - this.initial);
+  }
+  canBoost(id) {
+    return !this.boosted.has(id) && !(id === 'rank' && this.rank >= 3);
+  }
+  // Reklamla alınan oyun içi destek (BOOSTS tablosu).
+  boost(id) {
+    const b = BOOSTS[id],
+      h = this.hero;
+    this.boosted.add(id);
+    switch (id) {
+      case 'rank':
+        this.power('spinach');
+        break;
+      case 'steel':
+        this.fortify(b.time);
+        break;
+      case 'freeze':
+        this.freeze = Math.max(this.freeze, b.time);
+        break;
+      case 'shield':
+        if (!h.active) this.revive();
+        h.shield = Math.max(h.shield, b.time);
+        break;
+      case 'bomb':
+        this.power('anchor');
+        break;
+      case 'life':
+        this.lives++;
+        break;
+    }
+    this.audio.play(id === 'life' ? 'life' : 'pickup');
+  }
+  // Üs tehlikede mi (düşman üsse yakın) ya da son can mı: destek düğmesi yanar.
+  danger() {
+    if (this.lives <= 1) return true;
+    for (let i = 1; i < this.units.length; i++) {
+      const t = this.units[i];
+      if (t.active && t.y >= H - 1 - C.danger && abs(t.x - C.base) <= C.danger) return true;
+    }
+    return false;
+  }
+  fortify(time) {
+    this.wall(true);
+    this.fort = Math.max(this.fort, time);
   }
   next() {
     for (const list of [this.units, this.shots, this.effects, this.items])
@@ -41,7 +99,15 @@ export class Game {
     this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
     this.initial = this.score;
     this.ready = C.intro;
+    this.boosted = new Set();
+    this.doubled = false;
     this.revive();
+    if (this.prep) {
+      // Reklam: "hazırlıklı gir" ödülü
+      this.prep = false;
+      this.fortify(C.prepFort);
+      this.hero.shield = C.prepShield;
+    }
     this.mode('intro');
   }
   place(t, type, x, y, d, flash = false) {
@@ -313,8 +379,11 @@ export class Game {
     a.active = false;
     this.award(C.bonus);
     this.audio.play(a.id === 5 ? 'life' : 'pickup');
+    this.power(powers[a.id]);
+  }
+  power(name) {
     const h = this.hero;
-    switch (powers[a.id]) {
+    switch (name) {
       case 'spinach':
         this.rank = Math.min(3, this.rank + 1);
         this.flex = C.flex;
@@ -331,14 +400,13 @@ export class Game {
           }
         break;
       case 'clock':
-        this.freeze = C.freeze;
+        this.freeze = Math.max(this.freeze, C.freeze);
         break;
       case 'shovel':
-        this.wall(true);
-        this.fort = C.fort;
+        this.fortify(C.fort);
         break;
       case 'shield':
-        h.shield = C.shield;
+        h.shield = Math.max(h.shield, C.shield);
         break;
       case 'life':
         this.lives++;

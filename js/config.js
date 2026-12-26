@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.05',
+  surum: '0.06',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.24,
@@ -68,6 +68,22 @@ export const C = {
   track: 8,
   steelChance: 0.12,
   waterChance: 0.12,
+  // Reklam ödülleri (v0.06)
+  prepFort: 30, // "Hazırlıklı gir": sonraki bölüm çelik kale süresi
+  prepShield: 15, // ve kalkan süresi
+  strongRank: 1, // "Güçlü başla": ilk seviye
+  strongLives: 1, // ve ek can
+  danger: 4, // üsse bu kadar kare yaklaşan düşman "destek" düğmesini yakar
+};
+// Oyun içi reklamlı destekler: tek tablo. icon = powers atlas karesi, time = saniye.
+// Her destek bölümde bir kez alınır (game.boosted). Yeni destek = yeni satır + game.boost() içinde bir case + dil anahtarı b_<id>.
+export const BOOSTS = {
+  rank: { icon: 0 },
+  steel: { icon: 3, time: 30 },
+  freeze: { icon: 2, time: 12 },
+  shield: { icon: 4, time: 20 },
+  bomb: { icon: 1 },
+  life: { icon: 5 },
 };
 // Hızlar kare/sn, süreler saniye
 export const tanks = [

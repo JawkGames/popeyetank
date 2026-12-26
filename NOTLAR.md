@@ -1,4 +1,4 @@
-# Popeye Tank · v0.05
+# Popeye Tank · v0.06
 
 17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.
 
@@ -25,6 +25,17 @@ Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 
 - Yeniden doğma 1,25 saniye, doğuş koruması 3 saniye. Oyun başına bir ödüllü devam, bir can ve onarılmış üs verir.
 - Bölüm arası reklam beklemesi 100 saniye, ödül sonrası sessiz aralık 60 saniye.
 
+## Reklamlı ödüller (v0.06)
+
+Tarayıcıda reklam yok, ödül hemen verilir. Uygulamada ödül yalnız reklam izlenince gelir. Oyun içi destekler tek tabloda: `js/config.js` `BOOSTS` (süreler orada), etkileri `game.boost()`.
+
+- Oyun içi DESTEK düğmesi (sağ panel, skorun altı): oyunu durdurur, 6 seçenek. Her biri bölümde bir kez. Hepsi alınınca düğme sönük. Düşman üsse 4 kare yaklaşınca ya da son can kalınca düğme yanıp söner.
+  - Tank seviye atla (ıspanakla aynı, en çok 3), Çelik kale 30 sn, Düşmanları dondur 12 sn, Kalkan 20 sn, Çapa bombası (ekrandaki düşmanlar; boss'a 4 hasar), +1 can.
+- Oyun sonu: Devam et (+1 can, üs onarılır, oyun başına bir kez) ve "N. bölümden başla" (3 can, skor bölüm başındaki değere döner, sınırsız).
+- Bölüm sonu: Skoru 2 katına çıkar (ödüllü geçiş reklamı) ve "Sonraki bölüm: çelik kale 30 sn + kalkan 15 sn".
+- Ana menü: Güçlü başla (★ ilk seviye + 1 ek can).
+- Ödüllü reklam: rewardedId; skor ikileme rewardedInterstitialId. Bölüm sonu geçiş reklamı aynen duruyor.
+
 Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile duraklatma, O ile tarayıcı tam ekranı. Hoparlör sırası müziksiz, sessiz, tüm sesler açık.
 
 ## Görsel üretimi
@@ -41,6 +52,8 @@ Yön tuşları veya WASD ile hareket, Boşluk veya J ile ateş, P veya Esc ile d
 | rewardedInterstitialId | `ca-app-pub-7983529419004158/6744104683` |
 
 ## Geçmiş
+
+v0.06 — Reklamlı ödüller: oyun içi DESTEK paneli (6 destek), bölümden yeniden başlama, skoru 2 kat, hazırlıklı giriş, güçlü başlangıç. Yazılar 16 dilde.
 
 v0.05 — Kullanıcının ekipli tank sayfası (assets/src/crew-tanks.png) eklendi: oyuncu Popeye tankı (kodla çizilen baş kalktı), düşmanlar dalgıç / makinist / viking, ekipsiz tank yok. Her 5. bölümde boss tank. tools/crew_tanks.py.
 
