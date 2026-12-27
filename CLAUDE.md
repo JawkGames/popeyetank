@@ -1,6 +1,6 @@
 # Popeye Tank
 
-JawkGames/popeyetank, ana dal main. Güncel sürüm v0.10. Her değişiklikte js/config.js içindeki C.surum değerini artır ve NOTLAR.md sürüm geçmişini güncelle. Arayüz ve Android versionName aynı değeri okur.
+JawkGames/popeyetank, ana dal main. Güncel sürüm v0.11. Her değişiklikte js/config.js içindeki C.surum değerini artır ve NOTLAR.md sürüm geçmişini güncelle. Arayüz ve Android versionName aynı değeri okur.
 
 ## Yapı
 

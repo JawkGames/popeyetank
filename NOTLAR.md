@@ -1,3 +1,7 @@
+# Popeye Tank · v0.11
+
+- 69 üretilmiş sprite yeniden kesildi. Mermi, efekt, tank, bonus ve kontrol atlaslarında komşu hücrelerden taşan pikseller ayıklandı; gerçek alfa ve özgün tasarım korundu. Kapak, zemin, animasyon, oynanış ve reklam kimlikleri değişmedi. 13 mantık ve 7 tarayıcı testi geçti.
+
 # Popeye Tank · v0.10 — Liman Savaşları
 
 - Görseller yeniden üretildi: 12 normal/oyuncu tank görünümü, 9 boss zırh fazı, 16 arazi/efekt, 16 ödül ve 16 kontrol ikonu; kapak. Yalnız gerçek ImageGen bitmap atlasları kullanılır; eski çizim yedekleri çalışmaz. Hızlı tank kırmızı, makinist üç, Viking dört farklı hasar görünümüne sahip.
