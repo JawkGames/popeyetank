@@ -1,5 +1,8 @@
 # Popeye Tank · v0.12
 
+- Oyuncunun 4 rütbesi kullanıcının verdiği 4 yönlü yüksek çözünürlüklü sayfadan, diğer tankların her zırh fazı ayrı yukarı/sağ/aşağı/sol bitmap görünümünden gelir. 22 tank varyantı, 88 gerçek yön görseli; tank çizimleri artık döndürülmez. Zemin tek uyumlu geniş doku.
+- Masaüstünde 2× gerçek çizim çözünürlüğü, mobilde ekran yoğunluğuna göre 1–2×; oyun alanı ve çarpışmalar aynı mantıksal boyutta.
+
 - Can varsa tankın yok olduğu an aynı bölümde yeni tank çıkar; can kalmadığında oyun sonu hemen açılır. Zırh rütbesi II–IV olan tank her isabette bir alt rütbeye düşer; yalnız I. rütbede isabet can kaybettirir. 0,75 sn darbe koruması çift merminin aynı anda iki kademe götürmesini engeller.
 - Tank rütbesi kısa ödüllü geçişle bu bölümde +1 (ilk hasara dek), uzun ödüllüyle kalıcı +1 (sonraki bölümlere taşınır, ilk hasarda bir kademe düşer). Çift mermi, çelik delen mermi, hız, seri atış, mıknatıs ve çelik siper kısa reklamla bölüm sonuna / ölüme dek, uzun reklamla tüm bölümlerde / ölüme dek. Ölümde bütün reklam destekleri gider; yeni can normal I. tanktır.
 - Zaman dondurma kısa 9 sn, uzun 12 sn + her 24 sn'de 4 sn; kalkan kısa 25 sn, uzun ilk 10 sn + 10 sn'de bir isabet koruması. Bu uzun destekler de yeni cana taşınmaz. Çapa ve can tek seferlik; reklam kimlikleri ve ödül doğrulama değişmedi.
@@ -17,8 +20,6 @@
 - Üç boss: takviye çağıran taşıyıcı, kaçılabilir uyarılı enerji darbesi, kalkan ve hücum döngülü ağır boss. Ayrı arenalarda ıspanak üssü yoktur; siper ve kaçış rotası kullanılır.
 - 11 isteğe bağlı destek: tank seviyesi, çift atış, çelik siper, donma, kalkan, çelik delme, çapa, can, hız, seri atış, güç mıknatısı. Kısa ödüllü geçiş reklamı geçici; normal ödüllü reklam bölüm boyunca destek verir. Donma periyodik, çapa/can tek seferlik güçlendirilmiş etkiler. İki tür reklam için mevcut üretim kimlikleri korunmuştur. Gerçek ödül sadece onaylı earned + dismissed olaylarıyla; tarayıcıda TEST etiketiyle simülasyon.
 - Test: `npm test`; tarayıcı `python tools/browser-check.py`. Gerçek telefon ve cihazda AdMob testi veya AAB oluşturma yapılmadı. AAB aşamasında 16 dilde yeni destek metinleri tamamlanmalı, TR/EN mevcut.
-
-- Masaüstünde 2× gerçek çizim çözünürlüğü, mobilde ekran yoğunluğuna göre 1–2×; oyun alanı ve çarpışmalar aynı mantıksal boyutta.
 
 ## Önceki sürüm (v0.06; tarihçe, güncel oyun dengesi değildir)
 

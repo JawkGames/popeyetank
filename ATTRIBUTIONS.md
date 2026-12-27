@@ -26,3 +26,5 @@ Effects from [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit), via the above 
 The transparent source sheets in assets/src (items, tanks, hero) were generated with OpenAI Image Generation for Popeye Tank. The offline Node tool packs these sources into assets/sprites.
 
 Version 0.10: new ImageGen-generated original cartoon tank roster, bosses, terrain, effects, bonus and control atlases, plus cover and cropped wooden texture under assets/art. Audio unchanged.
+
+Version 0.12: player directional rank sheet supplied by the user; original separate diver views reused; newly generated directional enemy/boss sheets and unified floor bitmap. Every vehicle heading rendered from its own image. Existing audio unchanged.

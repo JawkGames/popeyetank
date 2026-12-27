@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "sprites": "node tools/sprites.mjs",
-    "test": "node --test tools/tank.test.mjs"
+    "test": "node --test tools/tank.test.mjs tools/directional.test.mjs"
   },
   "description": "Popeye Tank",
   "dependencies": {

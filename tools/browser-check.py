@@ -34,6 +34,19 @@ with sync_playwright() as pw:
   passed.append('boss arena '+str(stage))
  p.set_viewport_size({'width':844,'height':390});p.wait_for_timeout(250);assert p.locator('#fire').is_visible();p.screenshot(path='/tmp/tank-mobile-qa.png');passed.append('landscape mobile layout')
  assert not err,err;assert not bad,bad
+ p.close()
+ # Desktop high-density board draws actual 2× backing pixels instead of scaling a low-res canvas.
+ q=b.new_page(viewport={'width':2560,'height':1440},has_touch=False,device_scale_factor=1,locale='tr-TR')
+ q.on('pageerror',lambda e:err.append(str(e)));q.on('response',lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
+ q.goto(url);q.locator('#actions').wait_for(state='visible',timeout=30000);q.locator('#play').click();q.wait_for_function("window.__TANK_QA.state==='play'",timeout=15000)
+ cv=q.locator('#board canvas');d=cv.evaluate("(c)=>({w:c.width,h:c.height,sw:getComputedStyle(c).width,sh:getComputedStyle(c).height})")
+ assert d=={'w':1768,'h':1352,'sw':'884px','sh':'676px'},d
+ for heading in range(4):
+  q.evaluate("d=>{let g=window.__TANK_QA;g.hero.d=d;g.hero.shield=0;g.rank=d;g.spawn=Infinity}",heading)
+  q.wait_for_timeout(80)
+  q.screenshot(path=f'/tmp/tank-2k-direction-{heading}-qa.png')
+ passed.append('2K high-density board and four independent player directions')
+ assert not err,err;assert not bad,bad
  b.close()
 s.shutdown()
 print(json.dumps({'browser_passed':len(passed),'checks':passed},indent=2))
