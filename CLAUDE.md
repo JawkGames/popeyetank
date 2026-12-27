@@ -16,7 +16,7 @@ JawkGames/popeyetank, ana dal main. Güncel sürüm v0.12. Her değişiklikte js
 
 ## Görseller ve reklamlar
 
-v0.12 çalışma zamanı görsellerinin tamamı `assets/art/` altındaki ImageGen WebP bitmap atlaslarından gelir. `js/sprites.js` ve `js/render.js` yalnız görselleri kompoze eder; kodla çizilen tank/ikon/efekt veya yedek görsel kullanılmaz. Eski kaynaklar tarihçe için saklanır ve mobil pakete alınmaz. tools/pack_directional.py tank sayfalarını dört ayrı yönde (yukarı, sağ, aşağı, sol) 512 px hücrelere ayırır. Tank render sırasında döndürülmez; eski ikon sayfaları için tools/pack_v010.py tarihçe olarak kalır. Yeni özellik ikonları da toplu sayfalarda gerçek alfa ile üretilmelidir.
+v0.12 çalışma zamanı görsellerinin tamamı `assets/art/` altındaki ImageGen WebP bitmap atlaslarından gelir. `js/sprites.js` ve `js/render.js` yalnız görselleri kompoze eder; kodla çizilen tank/ikon/efekt veya yedek görsel kullanılmaz. Eski kaynaklar tarihçe için saklanır ve mobil pakete alınmaz. tools/pack_directional.py tank sayfalarını dört ayrı yönde (yukarı, sağ, aşağı, sol) 384–512 px hücrelere ayırır. Tank render sırasında döndürülmez; eski ikon sayfaları için tools/pack_v010.py tarihçe olarak kalır. Yeni özellik ikonları da toplu sayfalarda gerçek alfa ile üretilmelidir.
 
 11 destek iki reklam türüyle çalışır: ödüllü geçiş bölüm sonuna veya can kaybına dek, normal ödüllü yeni bölümlere taşınır ve can kaybında sıfırlanır (rütbe ilk darbede azalır; kalkan/donma istisnaları NOTLAR.md içinde). SDK ödül ve kapanış olayı şarttır, web sadece test gösterimidir. AAB oluşturma kullanıcı talebine bağlıdır; AAB aşamasında 16 dilde yeni metinleri tamamla.
 
