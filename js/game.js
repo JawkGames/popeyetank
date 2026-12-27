@@ -15,23 +15,23 @@ export class Game {
     this.audio = audio;
     this.save = save;
     this.notify = notify;
-    this.units = pool(1 + C.limit);
+    this.units = pool(1 + C.maxLimit);
     this.hero = this.units[0];
     this.shots = pool(C.ammo);
     this.effects = pool(C.fx);
-    this.items = pool(C.wave / C.dropEvery);
+    this.items = pool(16);
     this.state = 'menu';
   }
   mode(state) {
     this.state = state;
     this.notify(state);
   }
-  start(strong = false) {
+  start(strong=false,stage=1) {
     this.score = 0;
     this.rank = strong ? C.strongRank : 0;
     this.lives = C.lives + (strong ? C.strongLives : 0);
     this.used = this.prep = false;
-    this.stage = 0;
+    this.stage=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER-2,Math.floor(stage)-1));
     this.next();
   }
   // Reklam: bu bölümü 3 canla baştan oynat (skor bölüm başındaki değerine döner).
@@ -47,40 +47,31 @@ export class Game {
     this.doubled = true;
     this.award(this.score - this.initial);
   }
-  canBoost(id) {
-    return !this.boosted.has(id) && !(id === 'rank' && this.rank >= 3);
-  }
-  // Reklamla alınan oyun içi destek (BOOSTS tablosu).
-  boost(id) {
-    const b = BOOSTS[id],
-      h = this.hero;
+  get effectiveRank(){return Math.min(3,this.rank+(this.activeBoost('rank')?1:0))}
+  activeBoost(id){return (this.boostTimers?.[id]||0)>0}
+  canBoost(id,long=null){return !!BOOSTS[id]&&!this.boosted.has(id)&&!(id==='rank'&&this.rank>=3)&&(id!=='bomb'||this.units.some(t=>t.active&&t.type&&(long!==false||Math.hypot(t.x-this.hero.x,t.y-this.hero.y)<=5)))}
+  boost(id,long=false){
+    if(!this.canBoost(id,long))return false;
+    const b=BOOSTS[id],h=this.hero,period=long?Infinity:b.time;
     this.boosted.add(id);
-    switch (id) {
-      case 'rank':
-        this.power('spinach');
-        break;
-      case 'steel':
-        this.fortify(b.time);
-        break;
-      case 'freeze':
-        this.freeze = Math.max(this.freeze, b.time);
-        break;
-      case 'shield':
-        if (!h.active) this.revive();
-        h.shield = Math.max(h.shield, b.time);
-        break;
+    if(b.sustained)this.boostTimers[id]=period;
+    switch(id){
+      case 'rank': this.flex=C.flex;h.shield=Math.max(h.shield,C.spin);break;
+      case 'steel': this.fortify(period);break;
+      case 'freeze': this.freeze=Math.max(this.freeze,long?12:b.time);if(long)this.freezePulse=24;break;
+      case 'shield': if(!h.active&&this.lives>0)this.revive();h.shield=Math.max(h.shield,long?10:b.time);this.shieldRecharge=0;break;
       case 'bomb':
-        this.power('anchor');
+        for(const t of this.units){if(!t.active||!t.type)continue;if(!long&&Math.hypot(t.x-h.x,t.y-h.y)>5)continue;
+          if(tanks[t.type].boss){t.hp=Math.max(1,t.hp-(long?4:2));t.hurt=C.flash;this.burst(t.x,t.y)}else this.kill(t)}
         break;
-      case 'life':
-        this.lives++;
-        break;
+      case 'life':this.lives+=long?2:1;break;
     }
-    this.audio.play(id === 'life' ? 'life' : 'pickup');
+    this.audio.play(id==='life'?'life':'pickup');this.offerUntil=0;return true;
   }
   // Üs tehlikede mi (düşman üsse yakın) ya da son can mı: destek düğmesi yanar.
   danger() {
     if (this.lives <= 1) return true;
+    if(this.bossLevel)return this.hazards?.length>0;
     for (let i = 1; i < this.units.length; i++) {
       const t = this.units[i];
       if (t.active && t.y >= H - 1 - C.danger && abs(t.x - C.base) <= C.danger) return true;
@@ -94,7 +85,11 @@ export class Game {
   next() {
     for (const list of [this.units, this.shots, this.effects, this.items])
       for (const a of list) a.active = false;
-    this.map = new Tiles(++this.stage);
+    this.map=new Tiles(++this.stage);this.save.unlockStage?.(this.stage);
+    this.bossLevel=this.map.arena;this.bossType=4+((Math.floor(this.stage/C.bossEvery)-1)%3);
+    this.waveGoal=this.bossLevel?1:Math.min(C.maxWave,C.wave+Math.floor((this.stage-1)*.8));
+    this.activeLimit=Math.min(C.maxLimit,C.limit+Math.floor((this.stage-1)/8));
+    this.boostTimers={};this.hazards=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
     this.tally = new Uint8Array(tanks.length);
     this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
     this.initial = this.score;
@@ -122,13 +117,12 @@ export class Game {
     t.walk = t.slide = t.hurt = 0;
     t.last = -1;
     t.flash = flash;
-    t.stuck = false;
-    t.moving = false;
+    t.stuck=false;t.moving=false;t.special= t.type&&tanks[t.type].boss?4:0;t.charge=0;t.callCount=0;t.hitCooldown=0;
   }
   occupied(t, x, y) {
     for (let i = 0; i < this.units.length; i++) {
       const u = this.units[i];
-      if (t !== u && u.active && near(u, x, y, C.radius * 2)) return true;
+      if(t!==u&&u.active&&near(u,x,y,C.radius*((t&&tanks[t.type].boss?1.35:1)+(tanks[u.type].boss?1.35:1))))return true;
     }
     return false;
   }
@@ -138,6 +132,7 @@ export class Game {
         y = H - 1 - Math.floor(n / W);
       if (this.map.open(x, y) && !this.occupied(this.hero, x, y)) {
         this.place(this.hero, 0, x, y, 0);
+        if(this.activeBoost('shield')&&Number.isFinite(this.boostTimers.shield))this.hero.shield=Math.max(this.hero.shield,this.boostTimers.shield);
         return;
       }
     }
@@ -161,20 +156,45 @@ export class Game {
         else this.revive();
       }
   }
-  launch() {
-    const j = Math.floor(Math.random() * C.ports.length);
-    for (let i = 0; i < C.ports.length; i++) {
-      const x = C.ports[(j + i) % C.ports.length];
-      if (this.occupied(null, x, 0)) continue;
-      const wave = waves[Math.min(waves.length - 1, Math.floor((this.stage - 1) / C.waveSpan))];
-      const boss = this.stage % C.bossEvery === 0 && this.sent === C.wave - 1;
-      const type = boss ? 4 + ((this.stage / C.bossEvery - 1) % 3) : +wave[this.sent % wave.length];
-      this.place(free(this.units), type, x, 0, 2, !boss && ++this.sent % C.dropEvery === 0);
-      if (boss) this.sent++;
-      this.count++;
-      this.spawn = Math.max(C.minSpawn, C.spawn - C.ramp * this.stage);
-      this.burst(x, 0, 1);
-      break;
+  launch(){
+    if(this.sent>=this.waveGoal)return;
+    if(this.bossLevel){
+      if(this.occupied(null,8,1))return;
+      const u=free(this.units);if(!u)return;
+      this.place(u,this.bossType,8,1,2);u.hp+=Math.min(36,Math.floor(this.stage/5-1)*2);u.maxHp=u.hp;
+      this.sent++;this.count++;this.burst(8,1,1);return;
+    }
+    const j=Math.floor(Math.random()*C.ports.length);
+    for(let i=0;i<C.ports.length;i++){
+      const x=C.ports[(j+i)%C.ports.length];if(this.occupied(null,x,0))continue;
+      const wave=waves[Math.min(waves.length-1,Math.floor((this.stage-1)/C.waveSpan))],type=+wave[this.sent%wave.length],unit=free(this.units);if(!unit)return;
+      this.place(unit,type,x,0,2,++this.sent%C.dropEvery===0);unit.maxHp=unit.hp;
+      this.count++;this.spawn=Math.max(C.minSpawn,C.spawn-C.ramp*this.stage);this.burst(x,0,1);break;
+    }
+  }
+  bossTick(t,dt){
+    if(!t.active||!tanks[t.type].boss)return;
+    t.charge=Math.max(0,t.charge-dt);t.hitCooldown=Math.max(0,t.hitCooldown-dt);t.special-=dt;
+    const spec=tanks[t.type],phase=t.hp<(t.maxHp||spec.hp)/3?2:t.hp<(t.maxHp||spec.hp)*2/3?1:0;
+    if(t.special<=0){
+      t.special=Math.max(3.6,6.8-phase*.7);
+      if(spec.special==='summon'){
+        for(const x of (phase? [0,16,8]:[0,16])){
+          if(t.callCount>=8+phase*2||this.count>=this.activeLimit||this.occupied(null,x,0))continue;
+          const u=free(this.units);if(!u)break;this.place(u,phase?7:1,x,0,2);u.maxHp=u.hp;this.count++;t.callCount++;this.burst(x,0,1);
+        }
+      }else if(spec.special==='meteor'&&this.hero.active){
+        const x=round(this.hero.x),y=round(this.hero.y);
+        for(const [dx,dy] of [[0,0],[1,0],[-1,phase?1:0]].slice(0,phase?3:2)){
+          const cx=Math.max(0,Math.min(W-1,x+dx)),cy=Math.max(0,Math.min(H-1,y+dy));
+          if(!this.hazards.some(h=>h.x===cx&&h.y===cy))this.hazards.push({x:cx,y:cy,life:1.65,active:true});
+        }
+      }else if(spec.special==='charge'){
+        t.charge=1.65;t.shield=Math.max(t.shield,1.15);
+      }
+    }
+    if(t.charge>0&&t.hitCooldown<=0&&this.hero.active&&near(t,this.hero.x,this.hero.y,1.03)){
+      this.hit(this.hero);t.hitCooldown=2;
     }
   }
   ai(t) {
@@ -190,7 +210,7 @@ export class Game {
     }
     if (!t.stuck && (x !== t.x || y !== t.y || t.last === i)) return t.d;
     t.last = i;
-    const goal = this.hero.active && Math.random() < C.heroChance ? this.hero : null;
+    const goal=this.hero.active&&(this.bossLevel||Math.random()<C.heroChance)?this.hero:null;
     const gx = goal ? round(goal.x) : C.base,
       gy = goal ? round(goal.y) : H - 1;
     let dir = t.d,
@@ -217,7 +237,7 @@ export class Game {
     return dir;
   }
   move(t, d, dt) {
-    const speed = tanks[t.type].speed * dt;
+    const speed=tanks[t.type].speed*dt*(t.type?(t.charge>0?1.8:1):(this.activeBoost('speed')?1.32:1));
     t.moving = false;
     if (d < 0) {
       t.slide -= dt;
@@ -252,18 +272,18 @@ export class Game {
     if (!enemy) {
       let n = 0;
       for (let i = 0; i < this.shots.length; i++) if (this.shots[i].active && !this.shots[i].enemy) n++;
-      if (n >= (this.rank >= 2 ? 2 : 1)) return;
+      if(n>=(this.activeBoost('double')?4:this.effectiveRank>=2?2:1))return;
     }
     const p = free(this.shots);
     if (!p) return;
     p.active = true;
     p.enemy = enemy;
     p.d = t.d;
-    p.steel = enemy ? s.steel : this.rank === 3;
-    p.speed = !enemy && this.rank ? C.fastShot : s.shot;
+    p.steel=enemy?s.steel:this.effectiveRank===3||this.activeBoost('pierce');
+    p.speed=!enemy&&this.effectiveRank?C.fastShot:s.shot;
     p.x = t.x + X[t.d] * C.muzzle;
     p.y = t.y + Y[t.d] * C.muzzle;
-    if (enemy && s.twin) {
+    if((enemy&&s.twin)||(!enemy&&this.activeBoost('double'))){
       // Boss iki namludan aynı anda ateş eder.
       const q = free(this.shots);
       if (q) {
@@ -276,7 +296,7 @@ export class Game {
         q.y -= oy;
       }
     }
-    t.cool = enemy ? s.delay + Math.random() * C.fireJitter : this.rank >= 2 ? C.doubleRate : C.fire;
+    t.cool=enemy?s.delay+Math.random()*C.fireJitter:(this.effectiveRank>=2?C.doubleRate:C.fire)*(this.activeBoost('rapid')?.63:1);
     this.audio.play('pump', enemy ? 0.18 : 0.58, enemy ? 0.66 : 1.15);
   }
   burst(x, y, kind = 0) {
@@ -315,6 +335,8 @@ export class Game {
     }
   }
   hit(t) {
+    if(!t.active)return;
+    if(!t.type&&this.activeBoost('shield')&&this.boostTimers.shield===Infinity&&t.shield<=0&&this.shieldRecharge<=0){this.shieldRecharge=10;this.burst(t.x,t.y,2);this.audio.play('shield');return;}
     if (t.shield > 0) {
       this.audio.play('shield', 0.38);
       return;
@@ -367,7 +389,7 @@ export class Game {
       }
       for (let i = 0; i < this.units.length; i++) {
         const t = this.units[i];
-        if (t.active && p.enemy === (i === 0) && near(t, p.x, p.y, C.hit)) {
+        if (t.active && p.enemy === (i === 0) && near(t, p.x, p.y, C.hit*(tanks[t.type].boss?1.45:1))) {
           p.active = false;
           this.hit(t);
           return;
@@ -420,12 +442,19 @@ export class Game {
       return;
     }
     if (this.state !== 'play') return;
-    this.time += dt;
-    this.freeze -= dt;
+    this.time+=dt;
+    for(const id of Object.keys(this.boostTimers))if(Number.isFinite(this.boostTimers[id]))this.boostTimers[id]=Math.max(0,this.boostTimers[id]-dt);
+    this.shieldRecharge=Math.max(0,this.shieldRecharge-dt);
+    if(this.boostTimers.freeze===Infinity&&(this.freezePulse-=dt)<=0){this.freeze=Math.max(this.freeze,4);this.freezePulse=24;}
+    if(this.time>=this.offerNext||(this.danger()&&this.time>=this.offerNext-10)){this.offerNext=this.time+C.offerGap;this.offerUntil=this.time+C.offerTime;}
+    for(const h of this.hazards){h.life-=dt;if(h.life<=0&&h.active){h.active=false;this.burst(h.x,h.y);if(this.hero.active&&near(this.hero,h.x,h.y,.73))this.hit(this.hero);}}
+    this.hazards=this.hazards.filter(h=>h.active);
+    if(this.state!=='play')return;
+    this.freeze-=dt;
     this.flex -= dt;
     if (this.fort > 0 && (this.fort -= dt) <= 0) this.wall(false);
     if (!this.hero.active && (this.respawn -= dt) <= 0) this.revive();
-    if (this.count < C.limit && this.sent < C.wave && this.freeze <= 0 && (this.spawn -= dt) <= 0)
+    if (this.count < this.activeLimit && this.sent < this.waveGoal && this.freeze <= 0 && (this.spawn -= dt) <= 0)
       this.launch();
     for (let i = 0; i < this.units.length; i++) {
       const t = this.units[i];
@@ -433,7 +462,9 @@ export class Game {
       t.cool -= dt;
       t.shield -= dt;
       t.hurt -= dt;
-      this.move(t, i ? this.ai(t) : input.dir, dt);
+      if(i&&tanks[t.type].boss)this.bossTick(t,dt);
+      if(this.state!=='play')return;
+      this.move(t,i?this.ai(t):input.dir,dt);
       if (i || input.fire) this.shoot(t);
     }
     for (let i = 0; i < this.shots.length; i++) {
@@ -445,12 +476,12 @@ export class Game {
       const a = this.items[i];
       if (!a.active) continue;
       if ((a.life -= dt) <= 0) a.active = false;
-      else if (this.hero.active && near(this.hero, a.x, a.y, C.collect)) this.take(a);
+      else if (this.hero.active && near(this.hero,a.x,a.y,this.activeBoost('magnet')?2.3:C.collect)) this.take(a);
     }
     for (let i = 0; i < this.effects.length; i++) {
       const f = this.effects[i];
       if (f.active && (f.age += dt) >= C.burst) f.active = false;
     }
-    if (this.hero.active && this.sent === C.wave && !this.count) this.mode('clear');
+    if (this.hero.active && this.sent===this.waveGoal&&!this.count) this.mode('clear');
   }
 }

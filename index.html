@@ -15,30 +15,30 @@
   <aside id="left">
    <label data-word="stage"></label><strong id="stage"></strong>
    <div class="counter"><canvas id="portrait" width="68" height="68"></canvas> × <b id="lives"></b></div>
-   <div id="rank"></div>
+   <div id="rank"></div><div id="fleetCount"></div>
    <div id="fleet"></div>
-   <button id="pause" aria-label="Pause">Ⅱ</button>
+   <button id="pause" aria-label="Pause"></button>
   </aside>
   <aside id="right">
    <label data-word="score"></label><strong id="score"></strong>
    <button id="boostB" aria-label="Boost"><span data-word="boost"></span></button>
-   <div id="timers"></div>
+   <button id="boostOffer" hidden></button><div id="bossInfo" hidden><span id="bossName"></span><div class="bossbar"><i id="bossHp"></i></div><small id="bossPhase"></small></div><div id="timers"></div>
   </aside>
-  <div id="pad"><i>▲</i><i>▲</i><i>▲</i><i>▲</i></div>
-  <button id="fire" aria-label="Fire"><svg viewBox="0 0 100 100"><path fill="#fff5ca" stroke="#862d21" stroke-width="4" d="M49 4 60 29 87 14 75 42 97 52 73 61 84 88 59 73 46 97 38 72 10 84 25 58 3 44 29 39 20 10 41 29Z"/><circle cx="50" cy="50" r="14" fill="#ff922d"/></svg></button>
+  <div id="pad"><span></span><span></span><span></span><span></span></div>
+  <button id="fire" aria-label="Fire"></button>
  </section>
  <section id="home">
   <canvas id="cover" width="1280" height="720"></canvas>
   <canvas id="tint" width="1280" height="720"></canvas>
-  <div id="actions" hidden>
+  <div id="gameTitle"><span>JAWK GAMES</span><h1>POPEYE<br><b>TANK</b></h1></div><div id="actions" hidden>
    <div id="best"></div>
    <button id="play" class="primary" data-word="play"></button>
-   <div class="row"><button id="strong"></button><button id="language"></button></div>
+   <div class="row"><button id="strong"></button><button id="language"></button></div><button id="restartCampaign" hidden></button>
   </div>
  </section>
  <div id="tools" hidden>
   <button id="sound" aria-label="Sound"></button>
-  <button id="full" aria-label="Fullscreen"><svg viewBox="0 0 50 50"><path d="M6 19V7H18 M32 7H44V19 M44 31V43H32 M18 43H6V31" fill="none" stroke="currentColor" stroke-width="6"/></svg></button>
+  <button id="full" aria-label="Fullscreen"></button>
  </div>
  <small id="version"></small>
  <div id="shade" hidden><article id="panel"></article></div>

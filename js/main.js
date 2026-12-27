@@ -5,7 +5,7 @@ import { Localization } from './i18n.js';
 import { LANGUAGES } from './lang/index.js';
 import { AudioManager } from './audio.js';
 import { C, tanks, BOOSTS } from './config.js';
-import { Art, canvas } from './sprites.js';
+import { Art, canvas, variant } from './sprites.js';
 import { Renderer, cover } from './render.js';
 import { Game } from './game.js';
 import { Input, fullscreen } from './input.js';
@@ -24,8 +24,9 @@ const save = new Save(),
   loc = new Localization(save.settings.lang),
   audio = new AudioManager(save.settings);
 const art = new Art(),
-  t = (k) => loc.t(k),
+  t = (k,v) => loc.t(k,v),
   game = new Game(audio, save, display);
+if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('qa'))window.__TANK_QA=game;
 const input = new Input($('pad'), $('fire'), back, () => audio.unlock());
 const panel = $('panel'),
   shade = $('shade');
@@ -38,7 +39,7 @@ let selecting = false,
   lastHot = null,
   boostFrom = 'play';
 const indicators = [];
-const ad = (text) => (native ? '▶  ' : '') + text;
+const ad = text => (native ? '' : 'TEST · ') + text;
 // Ödüllü reklam: izlenirse fn çalışır, olmazsa msg'ye "reklam hazır değil" yazılır.
 async function reward(fn, msg, kind = 'showRewarded') {
   busy = true;
@@ -55,53 +56,27 @@ function icon(name, index, size) {
   art.draw(cv.getContext('2d'), name, index, size / 2, size / 2, size);
   return cv;
 }
-function soundIcon() {
-  const n = audio.soundState;
-  $('sound').innerHTML =
-    '<svg viewBox="0 0 50 50"><path d="M3 18H12L25 7V43L12 32H3Z" fill="currentColor"/><path d="' +
-    (n === 2
-      ? 'M31 17L46 33 M31 33L46 17'
-      : n
-        ? 'M32 18Q39 25 32 32'
-        : 'M31 17Q40 25 31 33 M39 10Q54 25 39 40') +
-    '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
-}
+function soundIcon(){const n=audio.soundState;$('sound').replaceChildren(icon('controls',[6,7,8][n],60));$('sound').setAttribute('aria-label',t(['soundAll','soundFX','soundOff'][n]));}
+function unitIcon(type,hp,size,rank=0){const cv=canvas(size,size);art.icon(cv.getContext('2d'),type,hp,size/2,size/2,size,rank);return cv}
+function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher'][type-4]||'boss')}
 function words() {
   for (const el of document.querySelectorAll('[data-word]')) el.textContent = t(el.dataset.word);
-  $('best').textContent = '★  ' + t('best') + '  ' + save.hiScore;
+  $('best').textContent='★ '+t('best')+' '+save.hiScore; $('play').textContent=save.highestStage>1?t('continueStage',{n:save.highestStage}):t('play');$('restartCampaign').hidden=save.highestStage===1;$('restartCampaign').textContent=t('play');
   $('language').textContent = loc.info().flag + '  ' + loc.info().name;
-  $('strong').textContent = ad(t('strong'));
+  $('strong').textContent=ad(t('strong'));$('boostOffer').replaceChildren(icon('bonus',12,34),document.createTextNode(t('offer')));
   soundIcon();
 }
-function hud() {
-  if (lastScore !== game.score) $('score').textContent = String((lastScore = game.score)).padStart(6, '0');
-  if (lastLives !== game.lives) $('lives').textContent = lastLives = game.lives;
-  if (lastRank !== game.rank) {
-    lastRank = game.rank;
-    $('rank').textContent = '★'.repeat(lastRank) + '☆'.repeat(3 - lastRank);
-  }
-  const n = C.wave - game.sent + game.count;
-  if (lastCount !== n) {
-    lastCount = n;
-    for (let i = 0; i < C.wave; i++) $('fleet').children[i].style.opacity = i < n ? 1 : 0.16;
-  }
-  // Destek düğmesi: alınabilecek destek yoksa sönük, üs tehlikedeyse yanıp söner.
-  const left = Object.keys(BOOSTS).some((id) => game.canBoost(id)),
-    hot = !left ? 0 : game.danger() ? 2 : 1;
-  if (hot !== lastHot) {
-    lastHot = hot;
-    $('boostB').classList.toggle('none', !hot);
-    $('boostB').classList.toggle('hot', hot === 2);
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = indicators[i],
-      v = Math.max(0, Math.ceil(i === 0 ? game.freeze : i === 1 ? game.fort : game.hero.shield));
-    if (v !== a.last) {
-      a.last = v;
-      a.el.hidden = !v;
-      a.num.textContent = v;
-    }
-  }
+function hud(){
+ if(lastScore!==game.score)$('score').textContent=String((lastScore=game.score)).padStart(6,'0');
+ if(lastLives!==game.lives)$('lives').textContent=lastLives=game.lives;
+ if(lastRank!==game.effectiveRank){lastRank=game.effectiveRank;$('rank').replaceChildren(unitIcon(0,1,66,lastRank),document.createTextNode(' '+['I','II','III','IV'][lastRank]));}
+ const n=game.waveGoal-game.sent+game.count;
+ if(lastCount!==n){lastCount=n;$('fleetCount').textContent=t('remaining')+' '+n;for(let i=0;i<$('fleet').children.length;i++)$('fleet').children[i].style.opacity=i<Math.min(n,12)?1:.12}
+ const left=Object.keys(BOOSTS).some(id=>game.canBoost(id)),hot=!left?0:game.offerUntil>game.time?2:1;
+ if(hot!==lastHot){lastHot=hot;$('boostB').classList.toggle('none',!hot);$('boostB').classList.toggle('hot',hot===2);$('boostOffer').hidden=hot!==2;}
+ const boss=game.units.find(x=>x.active&&tanks[x.type].boss);$('bossInfo').hidden=!game.bossLevel||!boss;
+ if(boss){$('bossName').textContent=bossName(boss.type);$('bossHp').style.width=Math.ceil(100*boss.hp/(boss.maxHp||tanks[boss.type].hp))+'%';$('bossPhase').textContent=t('phase')+' '+(boss.hp>(boss.maxHp||1)*2/3?1:boss.hp>(boss.maxHp||1)/3?2:3);}
+ for(const a of indicators){let v=a.id==='freeze'?game.freeze:a.id==='steel'?game.fort:a.id==='shield'?Math.max(game.hero.shield,game.boostTimers?.shield||0):game.boostTimers?.[a.id]||0;v=v===Infinity?'∞':Math.max(0,Math.ceil(v));if(v!==a.last){a.last=v;a.el.hidden=!v;a.num.textContent=v;}}
 }
 function button(label, fn, primary = false) {
   const el = document.createElement('button');
@@ -120,6 +95,7 @@ function line(text) {
   return p;
 }
 function title(text) {
+  panel.classList.remove('boost-panel');
   const h = document.createElement('h1');
   h.textContent = text;
   panel.replaceChildren(h);
@@ -163,29 +139,23 @@ function display(state) {
   switch (state) {
     case 'intro':
       title(t('stage') + ' ' + game.stage);
-      panel.append(icon('tiles', 5, 106));
-      line(t('ready'));
+      panel.append(game.bossLevel?icon('bosses',(game.bossType-4)*3,125):icon('terrain',5,106));
+      line(game.bossLevel?bossName(game.bossType)+' · '+t('bossArena'):t('ready'));
       break;
     case 'boost': {
-      title(t('boost'));
-      button('×', back).className = 'close';
-      const msg = line(t('boostInfo')),
-        grid = document.createElement('div');
-      grid.className = 'boosts';
-      panel.append(grid);
-      for (const id in BOOSTS) {
-        const b = BOOSTS[id],
-          free = game.canBoost(id),
-          name = t('b_' + id, { n: b.time }),
-          el = button(free ? ad(name) : '✓  ' + name, () =>
-            reward(() => {
-              game.boost(id);
-              game.mode(boostFrom);
-            }, msg),
-          );
-        el.prepend(icon('powers', b.icon, 58));
-        el.disabled = !free;
-        grid.append(el);
+      title(t('boost'));panel.classList.add('boost-panel');button('×',back).className='close';
+      const msg=line(t('boostInfo')),grid=document.createElement('div');grid.className='boosts';panel.append(grid);
+      for(const id in BOOSTS){
+        const b=BOOSTS[id],available=game.canBoost(id),card=document.createElement('div');card.className='boost-card';grid.append(card);
+        const head=document.createElement('div');head.className='boost-title';head.append(icon('bonus',b.icon,52),document.createTextNode(t('b_'+id)));card.append(head);
+        const actions=document.createElement('div');actions.className='boost-actions';card.append(actions);
+        for(const long of [false,true]){
+          const el=document.createElement('button');el.className=long?'long-ad':'short-ad';const desc=id==='life'?t(long?'twoLives':'oneLife'):id==='bomb'?t(long?'bombAll':'bombNear'):id==='freeze'&&long?t('freezeRepeat'):long?t('untilEnd'):b.time+' '+t('seconds');
+          const txt=document.createElement('span');txt.innerHTML='';txt.append(document.createTextNode(native?t(long?'longAd':'shortAd'):'TEST · '+t(long?'longAd':'shortAd')),document.createElement('br'),document.createTextNode(desc));
+          el.append(icon('bonus',long?14:13,30),txt);el.disabled=!game.canBoost(id,long);actions.append(el);
+          el.onclick=()=>{if(busy||!game.canBoost(id,long))return;reward(()=>{if(game.boost(id,long))game.mode(boostFrom)},msg,long?'showRewarded':'showRewardedInterstitial')};
+        }
+        if(!available){card.classList.add('claimed');}
       }
       break;
     }
@@ -204,7 +174,7 @@ function display(state) {
         if (tanks[i].boss && !game.tally[i]) continue;
         const el = document.createElement('span');
         row.append(el);
-        el.append(icon('enemies', (i - 1) * 16 + 8, 75), game.tally[i] + ' × ' + tanks[i].points);
+        el.append(unitIcon(i,tanks[i].hp,75),game.tally[i]+' × '+tanks[i].points);
       }
       const sum = line(t('stageScore') + '  ' + (game.score - game.initial)),
         msg = line('');
@@ -288,7 +258,7 @@ document.addEventListener('visibilitychange', () => background(document.hidden))
 document.addEventListener('pause', () => background(true));
 document.addEventListener('resume', () => background(false));
 $('pause').onclick = pause;
-$('boostB').onclick = () => {
+$('boostOffer').onclick=$('boostB').onclick = () => {
   if (busy || (game.state !== 'play' && game.state !== 'intro')) return;
   input.reset();
   boostFrom = game.state;
@@ -296,11 +266,11 @@ $('boostB').onclick = () => {
 };
 // Ana menü: reklam izle, ★ seviye ve ek canla başla.
 $('strong').onclick = () => {
-  if (!busy) reward(() => game.start(true), null);
+  if(!busy)reward(()=>game.start(true,save.highestStage),null);
 };
 $('full').onclick = fullscreen;
-$('play').onclick = () => game.start();
-$('language').onclick = languages;
+$('play').onclick=()=>{if(!busy)game.start(false,save.highestStage)};$('restartCampaign').onclick=()=>{if(!busy)game.start(false,1)};
+$('language').onclick = () => {if(!busy)languages()};
 $('sound').onclick = () => {
   audio.cycleSound();
   save.flush();
@@ -357,16 +327,12 @@ async function boot() {
   });
   await Promise.all([fill, loc.init(), art.load((v) => (sprites = v)), audio.preload((v) => (sounds = v))]);
   cover($('tint').getContext('2d'), art);
-  if (art.pictures.lives) $('portrait').getContext('2d').drawImage(art.pictures.lives, 0, 0, 68, 68);
-  else art.draw($('portrait').getContext('2d'), 'head', 2, 34, 34, 63);
-  for (let i = 0; i < C.wave; i++) $('fleet').append(document.createElement('i'));
-  $('boostB').prepend(icon('powers', 0, 64));
-  for (const id of [2, 3, 4]) {
-    const el = document.createElement('div'),
-      num = document.createElement('b');
-    el.append(icon('powers', id, 52), num);
-    $('timers').append(el);
-    indicators.push({ el, num, last: -1 });
+  art.icon($('portrait').getContext('2d'),0,1,34,34,64);
+  for(let i=0;i<12;i++)$('fleet').append(unitIcon([1,7,2,3][i%4],tanks[[1,7,2,3][i%4]].hp,37));
+  $('boostB').prepend(icon('bonus',12,52));$('pause').append(icon('controls',5,62));$('fire').append(icon('controls',4,125));$('full').append(icon('controls',9,60));
+  [...$('pad').children].forEach((e,i)=>e.append(icon('controls',[2,1,3,0][i],66)));soundIcon();
+  for(const id of Object.keys(BOOSTS).filter(k=>BOOSTS[k].sustained)){
+    const el=document.createElement('div'),num=document.createElement('b');el.append(icon('bonus',BOOSTS[id].icon,34),num);el.hidden=true;$('timers').append(el);indicators.push({id,el,num,last:-1});
   }
   new Phaser.Game({
     type: Phaser.CANVAS,

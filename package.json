@@ -1,9 +1,10 @@
 {
   "name": "popeyetank",
-  "version": "0.0.4",
+  "version": "0.0.10",
   "private": true,
   "scripts": {
-    "sprites": "node tools/sprites.mjs"
+    "sprites": "node tools/sprites.mjs",
+    "test": "node --test tools/tank.test.mjs"
   },
   "description": "Popeye Tank",
   "dependencies": {

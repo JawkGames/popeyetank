@@ -64,20 +64,35 @@ export const levels = [
   'pn-yz-ynpg',
   'xur-k-ruxt',
 ];
+// Deterministic original-classic arenas: no base in every fifth boss encounter.
+export function bossLayout(stage) {
+  const cells=Array(C.cols*C.rows).fill('.');
+  const kind=(Math.floor(stage/C.bossEvery)-1)%3;
+  const put=(x,y,t)=>{cells[y*C.cols+x]=t};
+  for(const [x,y] of [[3,3],[4,3],[12,3],[13,3],[3,8],[4,8],[12,8],[13,8]])put(x,y,'s');
+  for(const [x,y] of [[6,5],[10,5],[6,9],[10,9]])put(x,y,kind===2?'s':'b');
+  if(kind===1){for(const x of [2,14])for(const y of [5,6])put(x,y,'b')}
+  if(kind===0){for(const x of [1,15])for(const y of [9,10])put(x,y,'g')}
+  if(kind===2){for(const x of [5,11])put(x,6,'i')}
+  return cells.join('');
+}
+function rand(stage,y,salt){let n=(Math.imul(stage>>>0,0x9e3779b1)^Math.imul(y+1,0x85ebca6b)^salt)>>>0;n^=n>>>16;n=Math.imul(n,0x7feb352d)>>>0;n^=n>>>15;return (n>>>0)/4294967296}
 export function layout(stage) {
-  let out = '.'.repeat(C.cols);
-  const plan = levels[stage - 1];
-  for (let y = 0; y < 10; y++) {
+  if(stage%C.bossEvery===0)return bossLayout(stage);
+  let out='.'.repeat(C.cols);
+  const plan=levels[stage-1];
+  for(let y=0;y<10;y++){
     let half;
-    if (plan) half = strips[plan[y]];
-    else {
-      const keys = 'abcdfgijklmpqrvwxy';
-      half = strips[keys[Math.floor(Math.random() * keys.length)]];
-      const r = Math.random();
-      if (y % 2)
-        half = r < C.steelChance ? strips.z : r < C.steelChance + C.waterChance ? strips.h : strips['-'];
+    if(plan)half=strips[plan[y]];
+    else{
+      const keys='abcdfgijklmpqrvwxy';
+      half=strips[keys[Math.floor(rand(stage,y,17)*keys.length)]];
+      const r=rand(stage,y,63);
+      if(y%2)half=r<C.steelChance?strips.z:r<C.steelChance+C.waterChance?strips.h:strips['-'];
     }
-    out += half + half.slice(0, -1).split('').reverse().join('');
+    let row=half+half.slice(0,-1).split('').reverse().join('');
+    if(!plan){let a=row.split('');for(const x of [0,8,16])a[x]='.';row=a.join('')}
+    out+=row;
   }
-  return out + '.......bbb.......' + '.......bHb.......';
+  return out+'.......bbb.......'+'.......bHb.......';
 }

@@ -1,3 +1,13 @@
+# Popeye Tank · v0.10 — Liman Savaşları
+
+- Görseller yeniden üretildi: 12 normal/oyuncu tank görünümü, 9 boss zırh fazı, 16 arazi/efekt, 16 ödül ve 16 kontrol ikonu; kapak. Yalnız gerçek ImageGen bitmap atlasları kullanılır; eski çizim yedekleri çalışmaz. Hızlı tank kırmızı, makinist üç, Viking dört farklı hasar görünümüne sahip.
+- İlk 32 normal bölümün düzenleri korunur (her 5. bölüm artık bağımsız boss arenasıdır); 33+ tohumlu sonsuz düzenler, 20–56 düşman, 4–8 eşzamanlı düşman. İlerleme ve rekor kaydedilir.
+- Üç boss: takviye çağıran taşıyıcı, kaçılabilir uyarılı enerji darbesi, kalkan ve hücum döngülü ağır boss. Ayrı arenalarda ıspanak üssü yoktur; siper ve kaçış rotası kullanılır.
+- 11 isteğe bağlı destek: tank seviyesi, çift atış, çelik siper, donma, kalkan, çelik delme, çapa, can, hız, seri atış, güç mıknatısı. Kısa ödüllü geçiş reklamı geçici; normal ödüllü reklam bölüm boyunca destek verir. Donma periyodik, çapa/can tek seferlik güçlendirilmiş etkiler. İki tür reklam için mevcut üretim kimlikleri korunmuştur. Gerçek ödül sadece onaylı earned + dismissed olaylarıyla; tarayıcıda TEST etiketiyle simülasyon.
+- Test: `npm test`; tarayıcı `python tools/browser-check.py`. Gerçek telefon ve cihazda AdMob testi veya AAB oluşturma yapılmadı. AAB aşamasında 16 dilde yeni destek metinleri tamamlanmalı, TR/EN mevcut.
+
+## Önceki sürüm (v0.06; tarihçe, güncel oyun dengesi değildir)
+
 # Popeye Tank · v0.06
 
 17 × 13 kare, 60 Hz mantık. 32 tasarlanmış harita ve 33. bölümden itibaren sonsuz üretim. Her bölüm 20 düşman. Aynı anda en çok 4 düşman. Girişler üst sırada 0, 8 ve 16 numaralı sütunlardır. Doğuş aralığı 2,2 saniyeden bölüm başına 0,045 düşer, 1,1 saniyede sabitlenir.

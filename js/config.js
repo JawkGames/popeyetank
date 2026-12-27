@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.06',
+  surum: '0.10',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.24,
@@ -23,6 +23,10 @@ export const C = {
   lives: 3,
   wave: 20,
   limit: 4,
+  maxLimit: 8,
+  maxWave: 56,
+  offerGap: 35,
+  offerTime: 12,
   ports: [0, 8, 16],
   start: 5,
   base: 8,
@@ -62,8 +66,8 @@ export const C = {
   spin: 4,
   flex: 1.2,
   burst: 0.42,
-  ammo: 28,
-  fx: 24,
+  ammo: 64,
+  fx: 64,
   flash: 0.11,
   track: 8,
   steelChance: 0.12,
@@ -78,12 +82,17 @@ export const C = {
 // Oyun içi reklamlı destekler: tek tablo. icon = powers atlas karesi, time = saniye.
 // Her destek bölümde bir kez alınır (game.boosted). Yeni destek = yeni satır + game.boost() içinde bir case + dil anahtarı b_<id>.
 export const BOOSTS = {
-  rank: { icon: 0 },
-  steel: { icon: 3, time: 30 },
-  freeze: { icon: 2, time: 12 },
-  shield: { icon: 4, time: 20 },
-  bomb: { icon: 1 },
-  life: { icon: 5 },
+  rank: { icon:0, time:45, sustained:true },
+  double: { icon:1, time:45, sustained:true },
+  steel: { icon:2, time:30, sustained:true },
+  freeze: { icon:3, time:9, sustained:true },
+  shield: { icon:4, time:25, sustained:true },
+  pierce: { icon:5, time:45, sustained:true },
+  bomb: { icon:6, instant:true },
+  life: { icon:7, instant:true },
+  speed: { icon:8, time:45, sustained:true },
+  rapid: { icon:9, time:45, sustained:true },
+  magnet: { icon:10, time:40, sustained:true },
 };
 // Hızlar kare/sn, süreler saniye
 export const tanks = [
@@ -91,14 +100,15 @@ export const tanks = [
   // Normal: dalgıç tankı
   { id: 'diver', speed: 1.5, hp: 1, shot: 5, delay: 1.8, points: 100, color: '#2f9c8c' },
   // Güçlü: makinist (pilot gözlüklü) tankı, hızlı ve iki vuruşluk
-  { id: 'mechanic', speed: 2.4, hp: 2, shot: 6.5, delay: 1.4, points: 200, color: '#9a5b34' },
+  { id: 'mechanic', speed: 1.9, hp: 3, shot: 6.5, delay: 1.4, points: 200, color: '#9a5b34' },
   // Daha güçlü: viking tankı, dört vuruşluk, çelik delen mermi
   { id: 'viking', speed: 1.2, hp: 4, shot: 6, delay: 1.4, steel: true, points: 300, color: '#8a8f99' },
   // Boss tankları: aynı ekiplerin dev, kızıl-altın hâlleri. Her C.bossEvery bölümde dalganın son tankı.
-  { id: 'diverBoss', boss: true, scale: 1.5, speed: 1.35, hp: 10, shot: 7, delay: 1.0, steel: true, twin: true, points: 1500, color: '#d8642c' },
-  { id: 'mechanicBoss', boss: true, scale: 1.5, speed: 2.0, hp: 12, shot: 8, delay: 0.85, steel: true, twin: true, points: 2000, color: '#d8642c' },
-  { id: 'vikingBoss', boss: true, scale: 1.55, speed: 1.1, hp: 16, shot: 7.5, delay: 0.75, steel: true, twin: true, points: 2500, color: '#d8642c' },
+  { id: 'diverBoss', boss: true, special:'summon', scale: 1.65, speed: 1.2, hp: 14, shot: 7, delay: 1.0, steel: true, twin: true, points: 1500, color: '#d8642c' },
+  { id: 'mechanicBoss', boss: true, special:'meteor', scale: 1.65, speed: 1.7, hp: 18, shot: 8, delay: 0.85, steel: true, twin: true, points: 2000, color: '#d8642c' },
+  { id: 'vikingBoss', boss: true, special:'charge', scale: 1.7, speed: 1.1, hp: 22, shot: 7.5, delay: 0.75, steel: true, twin: true, points: 2500, color: '#d8642c' },
+  {id:'scout',speed:3.05,hp:1,shot:6.1,delay:1.65,points:150,color:'#df5030'},
 ];
 // Dalgalarda yalnız normal tanklar (1-3); boss ayrıca gelir.
-export const waves = ['1112111211', '1121211213', '1231213212', '2132321233', '3232132323'];
-export const powers = ['spinach', 'anchor', 'clock', 'shovel', 'shield', 'life'];
+export const waves = ['1117111211', '1171217213', '1731213272', '2172321733', '3272137323'];
+export const powers = ['spinach','anchor','clock','shovel','shield','life'];

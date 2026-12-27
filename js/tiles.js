@@ -7,12 +7,14 @@ const ring = [HOME - 1, HOME + 1, HOME - W - 1, HOME - W, HOME - W + 1];
 export class Tiles {
   constructor(stage) {
     this.type = layout(stage).split('');
+    this.arena=stage%C.bossEvery===0;
+    this.jousters=this.arena?[index(2,10),index(3,10),index(13,10),index(14,10)]:ring;
     this.mask = new Uint8Array(W * H).fill(15);
     this.revision = 0;
   }
   fort(on) {
-    for (const i of ring) {
-      this.type[i] = on ? 's' : 'b';
+    for (const i of this.jousters) {
+      this.type[i] = on ? 's' : this.arena?'.':'b';
       this.mask[i] = 15;
     }
     this.revision++;

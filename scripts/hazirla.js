@@ -34,7 +34,7 @@ if (adim === 'www') {
   for (const p of ['index.html', 'lib', 'css', 'js', 'assets']) {
     fs.cpSync(path.join(kok, p), path.join(dist, p), {
       recursive: true,
-      filter: (source) => source !== path.join(kok, 'assets', 'src'),
+      filter: (source) => !['assets/src', 'assets/sprites', 'js/cizim'].some(p => source === path.join(kok,p)),
     });
   }
   const lib = path.join(dist, 'lib');

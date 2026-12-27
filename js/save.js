@@ -6,7 +6,7 @@ const KEY = 'popeyetank.v1';
 
 export class Save {
   constructor() {
-    this.data = { settings: { ...DEFAULT_SETTINGS }, hiScore: 0 };
+    this.data = { settings: { ...DEFAULT_SETTINGS }, hiScore: 0, highestStage:1 };
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (raw && typeof raw === 'object') {
@@ -22,6 +22,9 @@ export class Save {
   get settings() {
     return this.data.settings;
   }
+  get highestStage(){return Math.max(1,Math.min(Number.MAX_SAFE_INTEGER-1,Number.isSafeInteger(this.data.highestStage)?this.data.highestStage:1))}
+  unlockStage(n){if(n>this.highestStage){this.data.highestStage=n;this.touch()}}
+
   get hiScore() {
     return this.data.hiScore;
   }
