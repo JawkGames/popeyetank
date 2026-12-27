@@ -477,3 +477,6 @@ article.boost-panel p{font-size:21px;margin:4px}
 
 #actions #strong{font-size:18px;line-height:1.05;padding:0 9px;white-space:normal;overflow-wrap:normal;display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
 #actions #play{font-size:29px;line-height:1.05}
+
+/* Physical canvas can be 2× sharper; board dimensions and controls remain logical. */
+#board>canvas{display:block!important;width:884px!important;height:676px!important;image-rendering:auto}

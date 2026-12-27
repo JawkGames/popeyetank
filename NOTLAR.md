@@ -18,6 +18,8 @@
 - 11 isteğe bağlı destek: tank seviyesi, çift atış, çelik siper, donma, kalkan, çelik delme, çapa, can, hız, seri atış, güç mıknatısı. Kısa ödüllü geçiş reklamı geçici; normal ödüllü reklam bölüm boyunca destek verir. Donma periyodik, çapa/can tek seferlik güçlendirilmiş etkiler. İki tür reklam için mevcut üretim kimlikleri korunmuştur. Gerçek ödül sadece onaylı earned + dismissed olaylarıyla; tarayıcıda TEST etiketiyle simülasyon.
 - Test: `npm test`; tarayıcı `python tools/browser-check.py`. Gerçek telefon ve cihazda AdMob testi veya AAB oluşturma yapılmadı. AAB aşamasında 16 dilde yeni destek metinleri tamamlanmalı, TR/EN mevcut.
 
+- Masaüstünde 2× gerçek çizim çözünürlüğü, mobilde ekran yoğunluğuna göre 1–2×; oyun alanı ve çarpışmalar aynı mantıksal boyutta.
+
 ## Önceki sürüm (v0.06; tarihçe, güncel oyun dengesi değildir)
 
 # Popeye Tank · v0.06

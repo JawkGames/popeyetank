@@ -20,6 +20,9 @@ function resize() {
 }
 resize();
 window.addEventListener('resize', resize);
+// Render the board at up to 2× backing resolution, independent of logical hitboxes.
+// A desktop window can enter fullscreen after boot; keep its sprites crisp then too.
+const renderScale=matchMedia('(pointer:fine)').matches?2:Math.max(1,Math.min(2,Math.ceil((window.devicePixelRatio||1)*Math.min(innerWidth/1280,innerHeight/720))));
 const save = new Save(),
   loc = new Localization(save.settings.lang),
   audio = new AudioManager(save.settings);
@@ -51,13 +54,14 @@ async function reward(fn, msg, kind = 'showRewarded') {
   } else if (msg) msg.textContent = t('adFail');
   return ok;
 }
+function hidpiCanvas(size){const cv=canvas(size*renderScale,size*renderScale);cv.style.width=size+'px';cv.style.height=size+'px';cv.getContext('2d').setTransform(renderScale,0,0,renderScale,0,0);return cv}
 function icon(name, index, size) {
-  const cv = canvas(size, size);
+  const cv = hidpiCanvas(size);
   art.draw(cv.getContext('2d'), name, index, size / 2, size / 2, size);
   return cv;
 }
 function soundIcon(){const n=audio.soundState;$('sound').replaceChildren(icon('controls',[6,7,8][n],60));$('sound').setAttribute('aria-label',t(['soundAll','soundFX','soundOff'][n]));}
-function unitIcon(type,hp,size,rank=0){const cv=canvas(size,size);art.icon(cv.getContext('2d'),type,hp,size/2,size/2,size,rank);return cv}
+function unitIcon(type,hp,size,rank=0){const cv=hidpiCanvas(size);art.icon(cv.getContext('2d'),type,hp,size/2,size/2,size,rank);return cv}
 function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher'][type-4]||'boss')}
 function words() {
   for (const el of document.querySelectorAll('[data-word]')) el.textContent = t(el.dataset.word);
@@ -283,9 +287,9 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 class Harbor extends Phaser.Scene {
   create() {
-    const tex = this.textures.createCanvas('sea', C.cols * C.cell, C.rows * C.cell);
+    const tex = this.textures.createCanvas('sea', C.cols * C.cell*renderScale, C.rows * C.cell*renderScale);
     this.add.image(0, 0, 'sea').setOrigin(0);
-    this.view = new Renderer(tex.context, art);
+    this.view = new Renderer(tex.context, art, renderScale);
     this.acc = 0;
     $('actions').hidden = $('tools').hidden = false;
     display('menu');
@@ -327,7 +331,7 @@ async function boot() {
   });
   await Promise.all([fill, loc.init(), art.load((v) => (sprites = v)), audio.preload((v) => (sounds = v))]);
   cover($('tint').getContext('2d'), art);
-  art.icon($('portrait').getContext('2d'),0,1,34,34,64);
+  const portrait=$('portrait');portrait.width=68*renderScale;portrait.height=68*renderScale;portrait.style.width='68px';portrait.style.height='68px';portrait.getContext('2d').setTransform(renderScale,0,0,renderScale,0,0);art.icon(portrait.getContext('2d'),0,1,34,34,64);
   for(let i=0;i<12;i++)$('fleet').append(unitIcon([1,7,2,3][i%4],tanks[[1,7,2,3][i%4]].hp,37));
   $('boostB').prepend(icon('bonus',12,52));$('pause').append(icon('controls',5,62));$('fire').append(icon('controls',4,125));$('full').append(icon('controls',9,60));
   [...$('pad').children].forEach((e,i)=>e.append(icon('controls',[2,1,3,0][i],66)));soundIcon();
@@ -337,8 +341,8 @@ async function boot() {
   new Phaser.Game({
     type: Phaser.CANVAS,
     parent: 'board',
-    width: C.cols * C.cell,
-    height: C.rows * C.cell,
+    width: C.cols * C.cell*renderScale,
+    height: C.rows * C.cell*renderScale,
     scene: Harbor,
     audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false },
