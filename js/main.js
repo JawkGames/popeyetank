@@ -76,7 +76,7 @@ function hud(){
  if(hot!==lastHot){lastHot=hot;$('boostB').classList.toggle('none',!hot);$('boostB').classList.toggle('hot',hot===2);$('boostOffer').hidden=hot!==2;}
  const boss=game.units.find(x=>x.active&&tanks[x.type].boss);$('bossInfo').hidden=!game.bossLevel||!boss;
  if(boss){$('bossName').textContent=bossName(boss.type);$('bossHp').style.width=Math.ceil(100*boss.hp/(boss.maxHp||tanks[boss.type].hp))+'%';$('bossPhase').textContent=t('phase')+' '+(boss.hp>(boss.maxHp||1)*2/3?1:boss.hp>(boss.maxHp||1)/3?2:3);}
- for(const a of indicators){let v=a.id==='freeze'?game.freeze:a.id==='steel'?game.fort:a.id==='shield'?Math.max(game.hero.shield,game.boostTimers?.shield||0):game.boostTimers?.[a.id]||0;v=v===Infinity?'∞':Math.max(0,Math.ceil(v));if(v!==a.last){a.last=v;a.el.hidden=!v;a.num.textContent=v;}}
+ for(const a of indicators){let v=a.id==='freeze'?game.freeze:a.id==='steel'?game.fort:a.id==='shield'?Math.max(game.hero.shield,game.boostTimers?.shield||0):game.boostTimers?.[a.id]||0;v=v===Infinity?(game.boostScope(a.id)==='stage'?'•':'∞'):Math.max(0,Math.ceil(v));if(v!==a.last){a.last=v;a.el.hidden=!v;a.num.textContent=v;}}
 }
 function button(label, fn, primary = false) {
   const el = document.createElement('button');
@@ -144,13 +144,13 @@ function display(state) {
       break;
     case 'boost': {
       title(t('boost'));panel.classList.add('boost-panel');button('×',back).className='close';
-      const msg=line(t('boostInfo')),grid=document.createElement('div');grid.className='boosts';panel.append(grid);
+      const msg=line(t('boostInfoV12')),grid=document.createElement('div');grid.className='boosts';panel.append(grid);
       for(const id in BOOSTS){
         const b=BOOSTS[id],available=game.canBoost(id),card=document.createElement('div');card.className='boost-card';grid.append(card);
         const head=document.createElement('div');head.className='boost-title';head.append(icon('bonus',b.icon,52),document.createTextNode(t('b_'+id)));card.append(head);
         const actions=document.createElement('div');actions.className='boost-actions';card.append(actions);
         for(const long of [false,true]){
-          const el=document.createElement('button');el.className=long?'long-ad':'short-ad';const desc=id==='life'?t(long?'twoLives':'oneLife'):id==='bomb'?t(long?'bombAll':'bombNear'):id==='freeze'&&long?t('freezeRepeat'):long?t('untilEnd'):b.time+' '+t('seconds');
+          const el=document.createElement('button');el.className=long?'long-ad':'short-ad';const desc=id==='life'?t(long?'twoLives':'oneLife'):id==='bomb'?t(long?'bombAll':'bombNear'):id==='rank'?t(long?'armorLong':'armorShort'):id==='freeze'&&long?t('freezeLife'):id==='shield'&&long?t('shieldLife'):long?t('untilDeath'):b.shortScope==='stage'?t('stageOrDeath'):b.time+' '+t('seconds');
           const txt=document.createElement('span');txt.innerHTML='';txt.append(document.createTextNode(native?t(long?'longAd':'shortAd'):'TEST · '+t(long?'longAd':'shortAd')),document.createElement('br'),document.createTextNode(desc));
           el.append(icon('bonus',long?14:13,30),txt);el.disabled=!game.canBoost(id,long);actions.append(el);
           el.onclick=()=>{if(busy||!game.canBoost(id,long))return;reward(()=>{if(game.boost(id,long))game.mode(boostFrom)},msg,long?'showRewarded':'showRewardedInterstitial')};

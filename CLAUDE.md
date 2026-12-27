@@ -1,6 +1,6 @@
 # Popeye Tank
 
-JawkGames/popeyetank, ana dal main. Güncel sürüm v0.11. Her değişiklikte js/config.js içindeki C.surum değerini artır ve NOTLAR.md sürüm geçmişini güncelle. Arayüz ve Android versionName aynı değeri okur.
+JawkGames/popeyetank, ana dal main. Güncel sürüm v0.12. Her değişiklikte js/config.js içindeki C.surum değerini artır ve NOTLAR.md sürüm geçmişini güncelle. Arayüz ve Android versionName aynı değeri okur.
 
 ## Yapı
 
@@ -18,7 +18,7 @@ JawkGames/popeyetank, ana dal main. Güncel sürüm v0.11. Her değişiklikte js
 
 v0.10 çalışma zamanı görsellerinin tamamı `assets/art/` altındaki ImageGen WebP bitmap atlaslarından gelir. `js/sprites.js` ve `js/render.js` yalnız görselleri kompoze eder; kodla çizilen tank/ikon/efekt veya yedek görsel kullanılmaz. Eski kaynaklar tarihçe için saklanır ve mobil pakete alınmaz. `tools/pack_v010.py` yeni kaynak sayfaları kırpar, boyutlandırır ve atlaslaştırır. Yeni özellik ikonları da toplu sayfalarda gerçek alfa ile üretilmelidir.
 
-11 destek iki reklam türüyle çalışır: ödüllü geçiş geçici, normal ödüllü bölüm boyunca (tek seferlik etkilerde güçlendirilmiş). SDK ödül ve kapanış olayı şarttır, web sadece test gösterimidir. AAB oluşturma kullanıcı talebine bağlıdır; AAB aşamasında 16 dilde yeni metinleri tamamla.
+11 destek iki reklam türüyle çalışır: ödüllü geçiş bölüm sonuna veya can kaybına dek, normal ödüllü yeni bölümlere taşınır ve can kaybında sıfırlanır (rütbe ilk darbede azalır; kalkan/donma istisnaları NOTLAR.md içinde). SDK ödül ve kapanış olayı şarttır, web sadece test gösterimidir. AAB oluşturma kullanıcı talebine bağlıdır; AAB aşamasında 16 dilde yeni metinleri tamamla.
 
 AdMob kimlikleri için tek yapılandırma kaynağı js/config.js içindeki AD_CONFIG nesnesidir. appId Android manifestine aktarılır. js/ads.js interstitialId, rewardedId ve rewardedInterstitialId alanlarını kullanır. Kimlikler değişirse NOTLAR.md tablosunu güncelle.
 

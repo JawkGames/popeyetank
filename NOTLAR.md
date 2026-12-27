@@ -1,3 +1,11 @@
+# Popeye Tank · v0.12
+
+- Can varsa tankın yok olduğu an aynı bölümde yeni tank çıkar; can kalmadığında oyun sonu hemen açılır. Zırh rütbesi II–IV olan tank her isabette bir alt rütbeye düşer; yalnız I. rütbede isabet can kaybettirir. 0,75 sn darbe koruması çift merminin aynı anda iki kademe götürmesini engeller.
+- Tank rütbesi kısa ödüllü geçişle bu bölümde +1 (ilk hasara dek), uzun ödüllüyle kalıcı +1 (sonraki bölümlere taşınır, ilk hasarda bir kademe düşer). Çift mermi, çelik delen mermi, hız, seri atış, mıknatıs ve çelik siper kısa reklamla bölüm sonuna / ölüme dek, uzun reklamla tüm bölümlerde / ölüme dek. Ölümde bütün reklam destekleri gider; yeni can normal I. tanktır.
+- Zaman dondurma kısa 9 sn, uzun 12 sn + her 24 sn'de 4 sn; kalkan kısa 25 sn, uzun ilk 10 sn + 10 sn'de bir isabet koruması. Bu uzun destekler de yeni cana taşınmaz. Çapa ve can tek seferlik; reklam kimlikleri ve ödül doğrulama değişmedi.
+- Düşman dalgaları bölüm zorluğuna göre 20–56 tank, eşzamanlı 4–8; doğuş aralığı 2,2 → 1,1 sn. Her beşinci bölüm üssüz boss arenası.
+- TR/EN yeni ödül etiketleri tamamlandı; 16 dil genişletmesi AAB aşamasında.
+
 # Popeye Tank · v0.11
 
 - 69 üretilmiş sprite yeniden kesildi. Mermi, efekt, tank, bonus ve kontrol atlaslarında komşu hücrelerden taşan pikseller ayıklandı; gerçek alfa ve özgün tasarım korundu. Kapak, zemin, animasyon, oynanış ve reklam kimlikleri değişmedi. 13 mantık ve 7 tarayıcı testi geçti.

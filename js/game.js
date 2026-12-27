@@ -31,6 +31,7 @@ export class Game {
     this.rank = strong ? C.strongRank : 0;
     this.lives = C.lives + (strong ? C.strongLives : 0);
     this.used = this.prep = false;
+    this.boostTimers={};this.boostScopes={};
     this.stage=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER-2,Math.floor(stage)-1));
     this.next();
   }
@@ -39,6 +40,7 @@ export class Game {
     this.score = this.initial;
     this.lives = C.lives;
     this.rank = 0;
+    this.boostTimers={};this.boostScopes={};
     this.stage--;
     this.next();
   }
@@ -47,16 +49,26 @@ export class Game {
     this.doubled = true;
     this.award(this.score - this.initial);
   }
-  get effectiveRank(){return Math.min(3,this.rank+(this.activeBoost('rank')?1:0))}
+  get effectiveRank(){return Math.min(3,this.rank+(this.activeBoost('rank')&&this.boostScopes.rank==='stage'?1:0))}
   activeBoost(id){return (this.boostTimers?.[id]||0)>0}
-  canBoost(id,long=null){return !!BOOSTS[id]&&!this.boosted.has(id)&&!(id==='rank'&&this.rank>=3)&&(id!=='bomb'||this.units.some(t=>t.active&&t.type&&(long!==false||Math.hypot(t.x-this.hero.x,t.y-this.hero.y)<=5)))}
+  boostScope(id){return this.activeBoost(id)?this.boostScopes?.[id]:null}
+  canBoost(id,long=null){
+    return !!BOOSTS[id]&&!this.boosted.has(id)
+      &&(id==='rank'?this.effectiveRank<3:!this.activeBoost(id))
+      &&(id!=='bomb'||this.units.some(t=>t.active&&t.type&&(long!==false||Math.hypot(t.x-this.hero.x,t.y-this.hero.y)<=5)));
+  }
   boost(id,long=false){
     if(!this.canBoost(id,long))return false;
-    const b=BOOSTS[id],h=this.hero,period=long?Infinity:b.time;
+    const b=BOOSTS[id],h=this.hero,
+      scope=long?'life':b.shortScope==='stage'?'stage':'time',
+      period=scope==='time'?b.time:Infinity;
     this.boosted.add(id);
-    if(b.sustained)this.boostTimers[id]=period;
+    if(b.sustained){this.boostTimers[id]=period;this.boostScopes[id]=scope;}
     switch(id){
-      case 'rank': this.flex=C.flex;h.shield=Math.max(h.shield,C.spin);break;
+      case 'rank':
+        // Uzun ödül asıl zırh kademesini artırır; kısa sadece mevcut bölüme ekler.
+        if(long)this.rank=Math.min(3,this.rank+1);
+        this.flex=C.flex;h.shield=Math.max(h.shield,C.spin);break;
       case 'steel': this.fortify(period);break;
       case 'freeze': this.freeze=Math.max(this.freeze,long?12:b.time);if(long)this.freezePulse=24;break;
       case 'shield': if(!h.active&&this.lives>0)this.revive();h.shield=Math.max(h.shield,long?10:b.time);this.shieldRecharge=0;break;
@@ -67,6 +79,16 @@ export class Game {
       case 'life':this.lives+=long?2:1;break;
     }
     this.audio.play(id==='life'?'life':'pickup');this.offerUntil=0;return true;
+  }
+  // Yeni can, eski tankın tüm reklam desteklerini ve zırhını kaybeder.
+  resetLife(){
+    for(const id of Object.keys(BOOSTS)){
+      if(BOOSTS[id].sustained)this.boosted?.delete(id);
+    }
+    this.boostTimers={};this.boostScopes={};
+    this.rank=0;this.freeze=0;this.freezePulse=0;this.shieldRecharge=0;this.flex=0;
+    if(this.fort>0){this.fort=0;this.wall(false);}
+    for(const p of this.shots)if(p.active&&!p.enemy)p.active=false;
   }
   // Üs tehlikede mi (düşman üsse yakın) ya da son can mı: destek düğmesi yanar.
   danger() {
@@ -89,7 +111,10 @@ export class Game {
     this.bossLevel=this.map.arena;this.bossType=4+((Math.floor(this.stage/C.bossEvery)-1)%3);
     this.waveGoal=this.bossLevel?1:Math.min(C.maxWave,C.wave+Math.floor((this.stage-1)*.8));
     this.activeLimit=Math.min(C.maxLimit,C.limit+Math.floor((this.stage-1)/8));
-    this.boostTimers={};this.hazards=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
+    const inherited=Object.keys(this.boostTimers||{}).filter(id=>this.boostScopes[id]==='life'&&this.activeBoost(id));
+    this.boostTimers=Object.fromEntries(inherited.map(id=>[id,Infinity]));
+    this.boostScopes=Object.fromEntries(inherited.map(id=>[id,'life']));
+    this.hazards=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
     this.tally = new Uint8Array(tanks.length);
     this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
     this.initial = this.score;
@@ -97,11 +122,14 @@ export class Game {
     this.boosted = new Set();
     this.doubled = false;
     this.revive();
+    if(this.activeBoost('steel'))this.fortify(Infinity);
+    if(this.activeBoost('freeze')){this.freeze=12;this.freezePulse=24;}
+    if(this.activeBoost('shield'))this.hero.shield=Math.max(this.hero.shield,10);
     if (this.prep) {
       // Reklam: "hazırlıklı gir" ödülü
       this.prep = false;
       this.fortify(C.prepFort);
-      this.hero.shield = C.prepShield;
+      this.hero.shield = Math.max(this.hero.shield,C.prepShield);
     }
     this.mode('intro');
   }
@@ -139,6 +167,8 @@ export class Game {
   }
   continue() {
     this.used = true;
+    this.hero.active=false;
+    this.resetLife();
     this.lives = 1;
     this.respawn = 0;
     for (const p of this.shots) p.active = false;
@@ -169,7 +199,7 @@ export class Game {
       const x=C.ports[(j+i)%C.ports.length];if(this.occupied(null,x,0))continue;
       const wave=waves[Math.min(waves.length-1,Math.floor((this.stage-1)/C.waveSpan))],type=+wave[this.sent%wave.length],unit=free(this.units);if(!unit)return;
       this.place(unit,type,x,0,2,++this.sent%C.dropEvery===0);unit.maxHp=unit.hp;
-      this.count++;this.spawn=Math.max(C.minSpawn,C.spawn-C.ramp*this.stage);this.burst(x,0,1);break;
+      this.count++;this.spawn=Math.max(C.minSpawn,C.spawn-C.ramp*(this.stage-1));this.burst(x,0,1);break;
     }
   }
   bossTick(t,dt){
@@ -342,6 +372,12 @@ export class Game {
       return;
     }
     t.hurt = C.flash;
+    // Zırhlı oyuncu tek darbede ölmez: önce kısa ad zırhı, sonra asıl rütbe düşer.
+    if(!t.type&&this.effectiveRank>0){
+      if(this.boostScope('rank')==='stage'){delete this.boostTimers.rank;delete this.boostScopes.rank;}
+      else {this.rank--;delete this.boostTimers.rank;delete this.boostScopes.rank;}
+      t.shield=C.armorGrace;this.flex=0;this.burst(t.x,t.y,2);this.audio.play('crash',.48);return;
+    }
     if (--t.hp) {
       this.audio.play('crash', 0.48);
       return;
@@ -352,10 +388,10 @@ export class Game {
     }
     this.burst(t.x, t.y);
     t.active = false;
-    this.rank = 0;
+    this.resetLife();
     this.audio.play('die');
-    if (--this.lives === 0) this.mode('over');
-    else this.respawn = C.respawn;
+    if (--this.lives <= 0){this.lives=0;this.mode('over');}
+    else {this.respawn=0;this.revive();}
   }
   projectile(p, dt) {
     let left = p.speed * dt;
@@ -408,6 +444,7 @@ export class Game {
     switch (name) {
       case 'spinach':
         this.rank = Math.min(3, this.rank + 1);
+        if(this.rank===3&&this.boostScope('rank')==='stage'){delete this.boostTimers.rank;delete this.boostScopes.rank;}
         this.flex = C.flex;
         h.shield = Math.max(h.shield, C.spin);
         break;

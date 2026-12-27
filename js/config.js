@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.11',
+  surum: '0.12',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.24,
@@ -34,8 +34,9 @@ export const C = {
   minSpawn: 1.1,
   ramp: 0.045,
   intro: 1.65,
-  respawn: 1.25,
+  respawn: 0, // Can varsa aynı karede yeniden doğar.
   grace: 3,
+  armorGrace: 0.75, // Bir çift mermi aynı anda iki zırh kademesini düşürmesin.
   slide: 0.44,
   snap: 0.31,
   radius: 0.42,
@@ -79,20 +80,20 @@ export const C = {
   strongLives: 1, // ve ek can
   danger: 4, // üsse bu kadar kare yaklaşan düşman "destek" düğmesini yakar
 };
-// Oyun içi reklamlı destekler: tek tablo. icon = powers atlas karesi, time = saniye.
-// Her destek bölümde bir kez alınır (game.boosted). Yeni destek = yeni satır + game.boost() içinde bir case + dil anahtarı b_<id>.
+// Kısa ödüllü geçiş: bölüm sonuna (veya can kaybına) kadar; uzun ödüllü: can kaybına kadar.
+// Zırh rütbesi her darbede bir kademe düşer. Anlık ve zamanlı etkiler istisnadır.
 export const BOOSTS = {
-  rank: { icon:0, time:45, sustained:true },
-  double: { icon:1, time:45, sustained:true },
-  steel: { icon:2, time:30, sustained:true },
+  rank: { icon:0, sustained:true, shortScope:'stage' },
+  double: { icon:1, sustained:true, shortScope:'stage' },
+  steel: { icon:2, sustained:true, shortScope:'stage' },
   freeze: { icon:3, time:9, sustained:true },
   shield: { icon:4, time:25, sustained:true },
-  pierce: { icon:5, time:45, sustained:true },
+  pierce: { icon:5, sustained:true, shortScope:'stage' },
   bomb: { icon:6, instant:true },
   life: { icon:7, instant:true },
-  speed: { icon:8, time:45, sustained:true },
-  rapid: { icon:9, time:45, sustained:true },
-  magnet: { icon:10, time:40, sustained:true },
+  speed: { icon:8, sustained:true, shortScope:'stage' },
+  rapid: { icon:9, sustained:true, shortScope:'stage' },
+  magnet: { icon:10, sustained:true, shortScope:'stage' },
 };
 // Hızlar kare/sn, süreler saniye
 export const tanks = [

@@ -15,7 +15,43 @@ test('classic and deterministic endless stages: all dimensions, boss only on fif
 });
 test('999 far stages have bounded wave size, concurrency, available slots',()=>{for(const n of [1,2,30,33,99,999,1000000,Number.MAX_SAFE_INTEGER-8]){let g=run(n);assert.ok(g.waveGoal<=C.maxWave);assert.ok(g.activeLimit<=C.maxLimit);assert.ok(g.units.length>g.activeLimit);assert.ok(g.hero.active)}});
 test('Scout is distinct and quickest; progressive real armor states render separate bitmaps',()=>{assert.ok(tanks[7].speed>tanks[1].speed&&tanks[7].speed>tanks[2].speed);assert.equal(tanks[2].hp,3);assert.equal(tanks[3].hp,4);for(const i of [2,3])assert.equal(new Set(Array.from({length:tanks[i].hp},(_,j)=>variant(i,j+1,tanks[i].hp).join(':'))).size,tanks[i].hp);for(const i of [4,5,6])assert.equal(new Set([tanks[i].hp,Math.ceil(tanks[i].hp/2),1].map(h=>variant(i,h,tanks[i].hp).join(':'))).size,3)});
-test('short and long reward remain separate, reset between levels',()=>{for(const id of ['rank','double','steel','speed','rapid','pierce','magnet']){let g=frozenRun();assert.equal(g.boost(id,false),true);assert.equal(g.boost(id,true),false);tick(g,BOOSTS[id].time+1);assert.equal(g.activeBoost(id),false);g=frozenRun();assert.ok(g.boost(id,true));tick(g,55);assert.ok(g.activeBoost(id));g.next();assert.ok(!g.activeBoost(id));}});
+test('short support lasts stage, long support crosses stages but resets on actual death',()=>{
+ for(const id of ['rank','double','steel','speed','rapid','pierce','magnet']){
+   let g=frozenRun();assert.equal(g.boost(id,false),true);assert.equal(g.boostScope(id),'stage');assert.equal(g.boost(id,true),false);
+   tick(g,65);assert.ok(g.activeBoost(id));g.next();assert.equal(g.activeBoost(id),false);assert.equal(g.effectiveRank,0);
+   g=frozenRun();assert.ok(g.boost(id,true));assert.equal(g.boostScope(id),'life');tick(g,65);assert.ok(g.activeBoost(id));g.next();assert.ok(g.activeBoost(id));assert.equal(g.boostScope(id),'life');
+   if(id==='rank'){assert.equal(g.effectiveRank,1);g.hero.shield=0;g.hit(g.hero);assert.equal(g.effectiveRank,0);assert.equal(g.lives,C.lives);}
+   g.hero.shield=0;g.hit(g.hero);assert.ok(!g.activeBoost(id));assert.equal(g.lives,C.lives-1);assert.ok(g.hero.active);
+ }
+});
+test('three armor upgrades require three hits before a fourth hit loses a life, respawns immediately',()=>{
+ const g=frozenRun();for(let i=0;i<3;i++)g.power('spinach');assert.equal(g.effectiveRank,3);assert.equal(g.hero.hp,1);
+ for(let n=2;n>=0;n--){g.hero.shield=0;g.hit(g.hero);assert.equal(g.effectiveRank,n);assert.equal(g.hero.hp,1);assert.equal(g.lives,C.lives);assert.ok(g.hero.active);}
+ g.hero.shield=0;g.hit(g.hero);assert.equal(g.lives,C.lives-1);assert.ok(g.hero.active);assert.equal(g.hero.hp,1);assert.equal(g.hero.shield,C.grace);assert.equal(g.state,'play');
+ g.hero.shield=0;g.hit(g.hero);assert.ok(g.hero.active);g.hero.shield=0;g.hit(g.hero);assert.equal(g.lives,0);assert.equal(g.hero.active,false);assert.equal(g.state,'over');
+});
+test('damage consumes temporary rank before permanent earned armor and retains other supports',()=>{
+ const g=frozenRun();g.power('spinach');assert.ok(g.boost('rank',false));g.boost('double',true);
+ assert.equal(g.effectiveRank,2);g.hero.shield=0;g.hit(g.hero);assert.equal(g.rank,1);assert.equal(g.effectiveRank,1);assert.equal(g.lives,C.lives);assert.equal(g.activeBoost('rank'),false);assert.ok(g.activeBoost('double'));
+ g.hero.shield=0;g.hit(g.hero);assert.equal(g.effectiveRank,0);assert.ok(g.activeBoost('double'));g.hero.shield=0;g.hit(g.hero);assert.equal(g.activeBoost('double'),false);assert.ok(g.hero.active);
+});
+test('long ranks can be purchased across stages; spinach at max consumes temporary rank safely',()=>{
+ let g=frozenRun();g.boost('rank',true);g.next();assert.equal(g.effectiveRank,1);assert.ok(g.boost('rank',true));g.next();assert.equal(g.effectiveRank,2);g.boost('rank',false);assert.equal(g.effectiveRank,3);
+ g.power('spinach');assert.equal(g.rank,3);assert.equal(g.activeBoost('rank'),false);g.hero.shield=0;g.hit(g.hero);assert.equal(g.effectiveRank,2);
+});
+test('actual death and continue remove every support including timed and defensive ones',()=>{
+ const g=frozenRun();
+ for(const id of ['steel','freeze','shield','double','pierce','speed','rapid','magnet'])assert.ok(g.boost(id,true));
+ // Force a legitimate unprotected hit after the recharging shield has already blocked one.
+ g.hero.shield=0;g.shieldRecharge=9;g.hit(g.hero);
+ assert.equal(g.lives,C.lives-1);assert.ok(g.hero.active);assert.deepEqual(Object.keys(g.boostTimers),[]);assert.equal(g.freeze,0);assert.equal(g.fort,0);assert.equal(g.freezePulse,0);assert.equal(g.shieldRecharge,0);
+ assert.ok(g.canBoost('double'));g.boost('double',true);g.continue();assert.equal(g.lives,1);assert.equal(g.activeBoost('double'),false);assert.equal(g.effectiveRank,0);
+});
+test('short freeze and shield bounded; long renews per stage without permanent invulnerability',()=>{
+ let g=frozenRun();g.boost('freeze',false);g.boost('shield',false);tick(g,26);assert.equal(g.activeBoost('freeze'),false);assert.equal(g.activeBoost('shield'),false);assert.ok(g.freeze<=0);
+ g=frozenRun();g.boost('freeze',true);g.boost('shield',true);g.next();assert.equal(g.freeze,12);assert.equal(g.hero.shield,10);assert.equal(g.boostScope('freeze'),'life');assert.equal(g.boostScope('shield'),'life');
+ g.hero.shield=0;g.hit(g.hero);assert.equal(g.lives,C.lives);assert.equal(g.shieldRecharge,10);g.hit(g.hero);assert.equal(g.lives,C.lives-1);assert.equal(g.activeBoost('freeze'),false);
+});
 test('rank temporary never changes earned rank; actual twin shots and piercing',()=>{const g=frozenRun();g.boost('rank',false);assert.equal(g.effectiveRank,1);assert.equal(g.rank,0);g.boost('double',true);g.boost('pierce',true);g.shoot(g.hero);const shots=g.shots.filter(s=>s.active&&!s.enemy);assert.equal(shots.length,2);assert.ok(shots.every(s=>s.steel));});
 test('freeze long stage reward pulses and does not permanently stop play',()=>{const g=frozenRun();g.boost('freeze',true);assert.ok(g.freeze>0);tick(g,17);assert.ok(g.freeze<0);tick(g,8);assert.ok(g.freeze>0);tick(g,5);assert.ok(g.freeze<0);});
 test('normal wave expands gradually with scout available',()=>{const a=run(1),b=run(29),c=run(99);assert.ok(a.waveGoal<b.waveGoal&&b.waveGoal<c.waveGoal);let scouts=0;for(let i=0;i<b.waveGoal;i++){b.launch();for(const u of b.units.slice(1)){if(u.active){if(u.type===7)scouts++;u.active=false;b.count--}}}assert.ok(scouts>0);assert.equal(b.sent,b.waveGoal)});
