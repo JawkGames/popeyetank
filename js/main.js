@@ -154,7 +154,7 @@ function display(state) {
   shade.hidden = true;
   if (state !== 'play') input.reset();
   if (home) {
-    audio.setMusic?.('harbor');
+    audio.setMusic?.('menu');
     words();
     return;
   }

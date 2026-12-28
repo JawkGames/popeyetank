@@ -1,3 +1,7 @@
+# Popeye Tank · v0.21
+
+- Giriş/ana menü ekranı için ayrı denizci/liman orkestra müziği (`menu.ogg`/`menu.mp3`) eklendi. Giriş ekranında yalnızca menü müziği çalar; oyun başlayınca anında kesilip bölüm (`harbor`) veya boss (`boss`) müziği baştan devreye girer.
+
 # Popeye Tank · v0.20
 
 - Zafer ve kaybetme kayıtları tek müzik kanalında döngüye alındı. Sonuç ekranına girince normal veya boss müziği anında kesilir, sonuç kaydı tekrar eder. Yeni bölüm, yeniden başlama, ödüllü canla devam veya ana menüde sonuç müziği kesilir ve uygun oyun müziği baştan çalar. Duraklatma/ayar ve reklam aralarında ses tercihi korunur.

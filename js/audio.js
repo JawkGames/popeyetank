@@ -1,4 +1,4 @@
-const MUSIC_TRACKS = new Set(['harbor', 'boss', 'clear', 'gameover']);
+const MUSIC_TRACKS = new Set(['menu', 'harbor', 'boss', 'clear', 'gameover']);
 const RESULT_TRACKS = new Set(['clear', 'gameover']);
 const MUSIC_VOLUME = 0.30;
 const SFX_VOLUME = 0.92;
@@ -9,7 +9,7 @@ const SOUNDS = [
   'upgrade', 'shield', 'shield_on', 'freeze', 'fortify', 'anchor', 'boost', 'life',
   'boss_horn', 'meteor', 'warp',
   'die', 'clear', 'gameover', 'click',
-  'harbor', 'boss',
+  'menu', 'harbor', 'boss',
 ];
 const format = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 
@@ -20,7 +20,7 @@ export class AudioManager {
     this.raw = new Map();
     this.buffers = new Map();
     this.track = null;
-    this.trackName = 'harbor';
+    this.trackName = 'menu';
     this.trackGain = null;
     this.lastPlayed = new Map();
     this.hidden = false;

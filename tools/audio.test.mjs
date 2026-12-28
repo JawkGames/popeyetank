@@ -14,19 +14,21 @@ function mock(){
   suspend(){this.state='suspended';return Promise.resolve()},resume(){this.state='running';return Promise.resolve()}
  };
  const a=new AudioManager({musicOff:false,muted:false});a.ctx=ctx;a.musicGain=node();a.sfxGain=node();
- for(const name of ['harbor','boss','clear','gameover','click'])a.buffers.set(name,{name});
+ for(const name of ['menu','harbor','boss','clear','gameover','click'])a.buffers.set(name,{name});
  a.applyVolumes();
  return {a,ctx,events,sources,waiting};
 }
-test('result music replaces normal or boss immediately and loops alone until the next track starts at zero',()=>{
+test('menu, battle, boss and result tracks play exclusively and restart at zero',()=>{
  const {a,events,sources}=mock();
- a.setMusic('harbor');const harbor=a.track;
+ a.setMusic('menu');const menu=a.track;assert.ok(menu.loop);
+ a.setMusic('harbor');const harbor=a.track;assert.ok(menu.stopped&&menu.disconnected&&harbor.loop);
  a.setMusic('clear');const victory=a.track;assert.ok(harbor.stopped&&harbor.disconnected&&victory.loop);
  a.setMusic('clear');assert.equal(a.track,victory);
  a.setMusic('boss');const boss=a.track;assert.ok(victory.stopped&&victory.disconnected&&boss.loop);
  a.setMusic('gameover');const loss=a.track;assert.ok(boss.stopped&&loss.loop);
- a.setMusic('harbor');assert.ok(loss.stopped);assert.notEqual(a.track,harbor);
- assert.deepEqual(events.map(e=>e.slice(0,2)),[['start','harbor'],['stop','harbor'],['start','clear'],['stop','clear'],['start','boss'],['stop','boss'],['start','gameover'],['stop','gameover'],['start','harbor']]);
+ a.setMusic('menu');const backMenu=a.track;assert.ok(loss.stopped&&backMenu.loop&&backMenu!==menu);
+ a.setMusic('harbor');assert.ok(backMenu.stopped);assert.notEqual(a.track,harbor);
+ assert.deepEqual(events.map(e=>e.slice(0,2)),[['start','menu'],['stop','menu'],['start','harbor'],['stop','harbor'],['start','clear'],['stop','clear'],['start','boss'],['stop','boss'],['start','gameover'],['stop','gameover'],['start','menu'],['stop','menu'],['start','harbor']]);
  assert.ok(events.filter(e=>e[0]==='start').every(e=>e[3]===0));
  assert.equal(sources.filter(s=>!s.stopped).length,1);
 });

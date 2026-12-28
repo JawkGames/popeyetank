@@ -9,6 +9,7 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 ### Music
 | File | Source | Author | License |
 |---|---|---|---|
+| menu | [Merchants and Sea Salt](https://opengameart.org/content/merchants-and-sea-salt) | NBJDLukasAbsolute | CC0 1.0 |
 | harbor | [Battle Theme A](https://opengameart.org/content/battle-theme-a) | cynicmusic | CC0 1.0 |
 | boss | [Boss Battle Music (Epic Boss Battle Seamlessly Looping)](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | CC0 1.0 |
 
