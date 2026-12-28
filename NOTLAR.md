@@ -1,3 +1,7 @@
+# Popeye Tank · v0.26
+
+- Kurulum ve mağaza ikonu, kullanıcının gönderdiği özgün 2048×2048 saydam Popeye Tank logosunun doğrudan boyutlandırılmış haliyle değiştirildi. Çizim, renk, yazı ve içerik aynen korundu; Android maskesine sığması için yalnızca kenar payı ayarlandı.
+
 # Popeye Tank · v0.25
 
 - Telefon ana ekranı için yeni Popeye Tank uygulama ikonu. Android'in yuvarlak/adaptif ve 5 yoğunlukta eski tip launcher kaynakları `android-res` altında; mevcut `scripts/hazirla.js android` otomatik kopyalar. Google Play için `store/icon-512.png` (512×512, opak PNG). Açılış görseli ve oyun içi görseller değiştirilmedi.
