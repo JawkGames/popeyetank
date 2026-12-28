@@ -18,10 +18,34 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(**launch);p=b.new_page(viewport={'width':1280,'height':720},has_touch=True,locale='tr-TR');err=[];bad=[]
  p.on('pageerror',lambda e:err.append(str(e)));p.on('response',lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
  p.goto(url);p.locator('#actions').wait_for(state='visible',timeout=30000);p.screenshot(path='/tmp/tank-cover-qa.png')
- assert p.locator('#play').is_visible();assert p.locator('#sound canvas').count()==1;passed.append('generated intro and controls')
+ assert p.locator('#play').is_visible();assert p.locator('#sound canvas').count()==1;assert p.locator('#full').is_visible() and not p.locator('#pause').is_visible();passed.append('generated intro and controls')
  p.locator('#play').click();p.wait_for_function("window.__TANK_QA.state==='play'",timeout=15000)
  assert p.locator('#fleet canvas').count()==12;assert p.locator('#pad canvas').count()==4;assert p.locator('#fire svg').count()==0
+ assert not p.locator('#full').is_visible() and p.locator('#pause').is_visible()
  p.screenshot(path='/tmp/tank-play-qa.png');passed.append('classic real gameplay and image-only controls')
+ # Real pointer/keyboard paths: change control in pause, arrows, floating
+ # origin and thumb movement, both fingers (direction and fire), release.
+ p.locator('#pause').click();p.locator('#controlModePause').click();assert p.locator('#pad').get_attribute('data-control')=='arrows'
+ p.locator('#panel button.primary').click();p.wait_for_function("window.__TANK_QA.state==='play'")
+ box=p.locator('#pad .arrow').nth(0).bounding_box()
+ p.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);p.mouse.down()
+ assert p.locator('#pad').get_attribute('data-direction')=='0';assert p.evaluate("window.__TANK_QA.state==='play'");p.mouse.up()
+ assert p.locator('#pad').get_attribute('data-direction')=='-1'
+ p.locator('#pause').click();p.locator('#controlModePause').click();assert p.locator('#pad').get_attribute('data-control')=='joystick'
+ p.locator('#panel button.primary').click();p.wait_for_function("window.__TANK_QA.state==='play'")
+ box=p.locator('#pad').bounding_box();fire=p.locator('#fire').bounding_box()
+ x=box['x']+box['width']*.35;y=box['y']+box['height']*.52
+ fx=fire['x']+fire['width']/2;fy=fire['y']+fire['height']/2
+ cdp=p.context.new_cdp_session(p)
+ def touch(etype,points):cdp.send('Input.dispatchTouchEvent',{'type':etype,'touchPoints':[{'x':a,'y':b,'id':i} for a,b,i in points]})
+ touch('touchStart',[(x,y,0)]);assert p.locator('#pad').get_attribute('data-direction')=='-1'
+ touch('touchMove',[(x,y-45,0)]);assert p.locator('#pad').get_attribute('data-direction')=='0'
+ touch('touchStart',[(x,y-45,0),(fx,fy,1)]);assert 'pressed' in p.locator('#fire').get_attribute('class')
+ assert p.locator('#pad').get_attribute('data-direction')=='0';assert p.evaluate("window.__TANK_QA.state==='play'")
+ touch('touchEnd',[]);assert p.locator('#pad').get_attribute('data-direction')=='-1'
+ assert 'pressed' not in p.locator('#fire').get_attribute('class')
+ assert p.evaluate("JSON.parse(localStorage.getItem('popeyetank.v1')).settings.controlMode==='joystick'")
+ passed.append('separate pause, classic arrows, floating joystick, simultaneous two-finger fire and movement')
  p.locator('#boostB').click();assert p.locator('.boost-card').count()==11;assert p.locator('.short-ad').count()==11;assert p.locator('.long-ad').count()==11;p.screenshot(path='/tmp/tank-boost-qa.png')
  p.locator('.boost-card').nth(0).locator('.short-ad').click();p.wait_for_function("window.__TANK_QA.effectiveRank===1");assert p.evaluate("window.__TANK_QA.boostScope('rank')==='stage' && window.__TANK_QA.boostTimers.rank===Infinity")
  p.locator('#boostB').click();p.locator('.boost-card').nth(1).locator('.long-ad').click();p.wait_for_function("window.__TANK_QA.boostTimers.double===Infinity");assert p.evaluate("window.__TANK_QA.boostScope('double')==='life'");passed.append('11 offers, short-stage and long-life rewards via actual UI preview')
@@ -32,7 +56,22 @@ with sync_playwright() as pw:
   p.evaluate("()=>{let g=window.__TANK_QA,t=g.units.find(t=>t.active&&t.type>=4&&t.type<=6);t.special=0;}")
   p.wait_for_timeout(300);p.screenshot(path=f'/tmp/tank-boss-{stage}-qa.png')
   passed.append('boss arena '+str(stage))
- p.set_viewport_size({'width':844,'height':390});p.wait_for_timeout(250);assert p.locator('#fire').is_visible();p.screenshot(path='/tmp/tank-mobile-qa.png');passed.append('landscape mobile layout')
+ # Reproduce the owner's 2048×945 screenshot plus common landscape phones.
+ for width,height in [(2048,945),(844,390),(932,430),(1280,720),(1024,768),(667,375)]:
+  p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(100)
+  bxs=p.evaluate("""()=>Object.fromEntries(['screen','board','left','right','pad','fire','pause','sound'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}]}))""")
+  sc=bxs['screen'];assert abs(sc['x'])<1 and abs(sc['right']-width)<1 and abs(sc['bottom']-height)<1,bxs
+  board=bxs['board'];assert abs(board['w']/board['h']-884/676)<.002,bxs
+  assert bxs['pad']['right']<board['x'] and bxs['fire']['x']>board['right'],bxs
+  assert bxs['pause']['x']>board['right'] and bxs['sound']['x']>board['right'],bxs
+  assert bxs['fire']['bottom']<=bxs['sound']['y'] and bxs['fire']['bottom']<=bxs['pause']['y'],bxs
+  assert bxs['left']['right']<=board['x'] and bxs['right']['x']>=board['right'],bxs
+  assert p.locator('#fire').is_visible();assert not p.locator('#full').is_visible()
+  if width==2048:p.screenshot(path='/tmp/tank-wide-qa.png')
+ passed.append('six responsive landscape sizes, full-width rails, board aspect and isolated buttons')
+ p.locator('#pause').click();p.locator('#panel button').last.click();assert p.locator('#home').is_visible() and p.locator('#full').is_visible() and not p.locator('#pause').is_visible()
+ p.locator('#controlModeHome').click();assert p.locator('#pad').get_attribute('data-control')=='arrows'
+ p.reload();p.locator('#actions').wait_for(state='visible',timeout=30000);assert p.locator('#pad').get_attribute('data-control')=='arrows';passed.append('home-only fullscreen and persisted selectable control modes')
  assert not err,err;assert not bad,bad
  p.close()
  # Desktop high-density board draws actual 2× backing pixels instead of scaling a low-res canvas.

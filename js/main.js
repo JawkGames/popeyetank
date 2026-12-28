@@ -14,9 +14,19 @@ platform.applyBodyClass();
 const $ = (id) => document.getElementById(id),
   native = platform.isNativeApp();
 function resize() {
-  const x = innerWidth / 1280,
-    y = innerHeight / 720;
-  $('screen').style.setProperty('--zoom', native ? x + ',' + y : Math.min(x, y));
+  // Keep the board's geometry square while expanding the side rails to the
+  // usable viewport; CSS safe-area paddings reserve notches and gesture edges.
+  const inset = getComputedStyle(document.body);
+  const l = parseFloat(inset.paddingLeft)||0, r = parseFloat(inset.paddingRight)||0;
+  const top = parseFloat(inset.paddingTop)||0, bottom = parseFloat(inset.paddingBottom)||0;
+  const w = Math.max(1, innerWidth-l-r), h = Math.max(1, innerHeight-top-bottom);
+  const zoom = Math.min(w/1280,h/720);
+  const screen = $('screen');
+  screen.style.setProperty('--zoom',zoom);
+  screen.style.setProperty('--layout-w',w/zoom+'px');
+  screen.style.setProperty('--layout-h',h/zoom+'px');
+  screen.style.left=l+w/2+'px';
+  screen.style.top=top+h/2+'px';
 }
 resize();
 window.addEventListener('resize', resize);
@@ -30,7 +40,10 @@ const art = new Art(),
   t = (k,v) => loc.t(k,v),
   game = new Game(audio, save, display);
 if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('qa'))window.__TANK_QA=game;
-const input = new Input($('pad'), $('fire'), back, () => audio.unlock());
+const input = new Input($('pad'), $('fire'), back, () => audio.unlock(), () => game.state === 'menu');
+input.setMode(save.settings.controlMode);
+function controlLabel(){return t(input.controlMode==='arrows'?'controlArrows':'controlJoystick')}
+function toggleControl(){input.setMode(input.controlMode==='arrows'?'joystick':'arrows');save.settings.controlMode=input.controlMode;save.flush();$('controlModeHome').textContent=controlLabel();return controlLabel()}
 const panel = $('panel'),
   shade = $('shade');
 let selecting = false,
@@ -69,6 +82,8 @@ function words() {
   $('language').textContent = loc.info().flag + '  ' + loc.info().name;
   $('strong').textContent=ad(t('strong'));$('boostOffer').replaceChildren(icon('bonus',12,34),document.createTextNode(t('offer')));
   soundIcon();
+  $('controlModeHome').textContent=controlLabel();
+  $('pad').setAttribute('aria-label',t('movement'));
 }
 function hud(){
  if(lastScore!==game.score)$('score').textContent=String((lastScore=game.score)).padStart(6,'0');
@@ -131,6 +146,8 @@ function display(state) {
   const home = state === 'menu';
   $('match').hidden = home;
   $('home').hidden = !home;
+  $('full').hidden = !home || native;
+  $('pause').hidden = home;
   shade.hidden = true;
   if (state !== 'play') input.reset();
   if (home) {
@@ -166,6 +183,8 @@ function display(state) {
     case 'pause':
       title(t('paused'));
       button(t('resume'), back, true);
+      const control=button(controlLabel(),()=>{control.textContent=toggleControl()});
+      control.id='controlModePause';
       button(t('menu'), menu);
       break;
     case 'clear': {
@@ -272,7 +291,8 @@ $('boostOffer').onclick=$('boostB').onclick = () => {
 $('strong').onclick = () => {
   if(!busy)reward(()=>game.start(true,save.highestStage),null);
 };
-$('full').onclick = fullscreen;
+$('full').onclick = () => {if(game.state==='menu')fullscreen()};
+$('controlModeHome').onclick = () => {if(!busy)toggleControl()};
 $('play').onclick=()=>{if(!busy)game.start(false,save.highestStage)};$('restartCampaign').onclick=()=>{if(!busy)game.start(false,1)};
 $('language').onclick = () => {if(!busy)languages()};
 $('sound').onclick = () => {
@@ -291,7 +311,7 @@ class Harbor extends Phaser.Scene {
     this.add.image(0, 0, 'sea').setOrigin(0);
     this.view = new Renderer(tex.context, art, renderScale);
     this.acc = 0;
-    $('actions').hidden = $('tools').hidden = false;
+    $('actions').hidden = $('tools').hidden = $('controlModeHome').hidden = false;
     display('menu');
     ads.init(audio);
   }
@@ -334,7 +354,7 @@ async function boot() {
   const portrait=$('portrait');portrait.width=68*renderScale;portrait.height=68*renderScale;portrait.style.width='68px';portrait.style.height='68px';portrait.getContext('2d').setTransform(renderScale,0,0,renderScale,0,0);art.icon(portrait.getContext('2d'),0,1,34,34,64);
   for(let i=0;i<12;i++)$('fleet').append(unitIcon([1,7,2,3][i%4],tanks[[1,7,2,3][i%4]].hp,37));
   $('boostB').prepend(icon('bonus',12,52));$('pause').append(icon('controls',5,62));$('fire').append(icon('controls',4,125));$('full').append(icon('controls',9,60));
-  [...$('pad').children].forEach((e,i)=>e.append(icon('controls',[2,1,3,0][i],66)));soundIcon();
+  [...$('pad').querySelectorAll('.arrow')].forEach((e,i)=>e.append(icon('controls',[2,1,3,0][i],66)));soundIcon();
   for(const id of Object.keys(BOOSTS).filter(k=>BOOSTS[k].sustained)){
     const el=document.createElement('div'),num=document.createElement('b');el.append(icon('bonus',BOOSTS[id].icon,34),num);el.hidden=true;$('timers').append(el);indicators.push({id,el,num,last:-1});
   }

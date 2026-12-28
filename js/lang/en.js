@@ -1,4 +1,7 @@
 export default {
+  controlJoystick: 'Control: Joystick',
+  controlArrows: 'Control: Arrows',
+  movement: 'Movement',
   play: 'New Game',
   continue: 'Continue',
   language: 'Language',

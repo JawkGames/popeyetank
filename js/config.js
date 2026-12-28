@@ -1,5 +1,5 @@
 import { deviceLanguage } from './lang/index.js';
-export const DEFAULT_SETTINGS = { lang: deviceLanguage(), musicOff: false, muted: false };
+export const DEFAULT_SETTINGS = { lang: deviceLanguage(), musicOff: false, muted: false, controlMode: 'joystick' };
 export const AD_CONFIG = {
   appId: 'ca-app-pub-7983529419004158~6514847856',
   interstitialId: 'ca-app-pub-7983529419004158/8903364164',
@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.12',
+  surum: '0.13',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.24,

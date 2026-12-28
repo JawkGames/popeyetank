@@ -17,14 +17,16 @@
    <div class="counter"><canvas id="portrait" width="68" height="68"></canvas> × <b id="lives"></b></div>
    <div id="rank"></div><div id="fleetCount"></div>
    <div id="fleet"></div>
-   <button id="pause" aria-label="Pause"></button>
   </aside>
   <aside id="right">
    <label data-word="score"></label><strong id="score"></strong>
    <button id="boostB" aria-label="Boost"><span data-word="boost"></span></button>
    <button id="boostOffer" hidden></button><div id="bossInfo" hidden><span id="bossName"></span><div class="bossbar"><i id="bossHp"></i></div><small id="bossPhase"></small></div><div id="timers"></div>
   </aside>
-  <div id="pad"><span></span><span></span><span></span><span></span></div>
+  <div id="pad" data-control="joystick" role="group" aria-label="Movement">
+   <span class="arrow"></span><span class="arrow"></span><span class="arrow"></span><span class="arrow"></span>
+   <div id="stickBase" aria-hidden="true"><i id="stickThumb"></i></div>
+  </div>
   <button id="fire" aria-label="Fire"></button>
  </section>
  <section id="home">
@@ -35,10 +37,12 @@
    <button id="play" class="primary" data-word="play"></button>
    <div class="row"><button id="strong"></button><button id="language"></button></div><button id="restartCampaign" hidden></button>
   </div>
+  <button id="controlModeHome" hidden></button>
  </section>
  <div id="tools" hidden>
   <button id="sound" aria-label="Sound"></button>
   <button id="full" aria-label="Fullscreen"></button>
+  <button id="pause" aria-label="Pause" hidden></button>
  </div>
  <small id="version"></small>
  <div id="shade" hidden><article id="panel"></article></div>

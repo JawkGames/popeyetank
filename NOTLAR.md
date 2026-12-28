@@ -1,4 +1,10 @@
-# Popeye Tank · v0.12
+# Popeye Tank · v0.13
+
+## v0.13 kontrol ve ekran
+- Ana ekranda ve duraklat menüsünde kalıcı kontrol tercihi: varsayılan saydam, dokunulan noktada beliren joystick veya dört yön tuşu. Yön ve ateş ayrı parmaklarla eş zamanlı çalışır.
+- Tam ekran sadece web ana menüsünde; oyun içinde sesin yanında duraklatma. Android uygulamasında tam ekran düğmesi gizli.
+- Ekran oranına göre yan paneller genişler; oyun tahtası aynı oranda, ortada kalır. Çentik ve sistem hareket alanları korunur.
+
 
 - Oyuncunun 4 rütbesi kullanıcının verdiği 4 yönlü yüksek çözünürlüklü sayfadan, diğer tankların her zırh fazı ayrı yukarı/sağ/aşağı/sol bitmap görünümünden gelir. 22 tank varyantı, 88 gerçek yön görseli; tank çizimleri artık döndürülmez. Zemin tek uyumlu geniş doku.
 - Masaüstünde 2× gerçek çizim çözünürlüğü, mobilde ekran yoğunluğuna göre 1–2×; oyun alanı ve çarpışmalar aynı mantıksal boyutta.

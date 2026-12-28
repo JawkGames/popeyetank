@@ -1,4 +1,7 @@
 export default {
+  controlJoystick: 'Kontrol: Joystick',
+  controlArrows: 'Kontrol: Yön tuşları',
+  movement: 'Yönlendirme',
   play: 'Yeni Oyun',
   continue: 'Devam Et',
   language: 'Dil',
