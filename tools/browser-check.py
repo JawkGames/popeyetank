@@ -64,8 +64,12 @@ with sync_playwright() as pw:
  assert p.evaluate("JSON.parse(localStorage.getItem('popeyetank.v1')).settings.controlMode==='joystick'")
  passed.append('separate pause, classic arrows, floating joystick, simultaneous two-finger fire and movement')
  # Freeze draws the tinted original tank and the separate generated ice aura.
- p.evaluate("""()=>{const g=window.__TANK_QA;g.units.slice(1).forEach(t=>t.active=false);g.place(g.units[1],1,8,4,2,false);g.count=1;g.spawn=Infinity;g.freeze=4;window.__freezeDraws=[];const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src?.includes('diver.webp')||img.src?.includes('weather.webp'))window.__freezeDraws.push({src:img.src,sx:args[0],sy:args[1],filter:this.filter});return orig.call(this,img,...args)}}""")
+ p.evaluate("""()=>{const g=window.__TANK_QA;g.units.slice(1).forEach(t=>t.active=false);g.place(g.units[1],1,8,4,2,false);g.count=1;g.sent=1;g.spawn=.01;g.freeze=4;window.__freezeDraws=[];const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src?.includes('diver.webp')||img.src?.includes('weather.webp'))window.__freezeDraws.push({src:img.src,sx:args[0],sy:args[1],filter:this.filter});return orig.call(this,img,...args)}}""")
  p.wait_for_function("window.__freezeDraws.some(d=>d.src.includes('diver.webp')&&d.filter.includes('hue-rotate'))&&window.__freezeDraws.some(d=>d.src.includes('weather.webp')&&d.sx===0&&d.sy===0)")
+ p.wait_for_function("window.__TANK_QA.sent>=2&&window.__TANK_QA.units.slice(2).some(t=>t.active&&t.y===0)")
+ p.wait_for_timeout(200)
+ assert p.evaluate("window.__TANK_QA.freeze>0&&window.__TANK_QA.units.slice(2).filter(t=>t.active).every(t=>t.y===0)")
+ passed.append('new enemy appears frozen while existing enemies remain frozen')
  p.screenshot(path='/tmp/tank-freeze-qa.png');p.evaluate("window.__TANK_QA.freeze=0");passed.append('freeze tint and separate frost effect in actual canvas')
  p.locator('#boostB').click();assert p.locator('.boost-card').count()==11;assert p.locator('.short-ad').count()==11;assert p.locator('.long-ad').count()==11;p.screenshot(path='/tmp/tank-boost-qa.png')
  p.locator('.boost-card').nth(0).locator('.short-ad').click();p.wait_for_function("window.__TANK_QA.effectiveRank===1");assert p.evaluate("window.__TANK_QA.boostScope('rank')==='stage' && window.__TANK_QA.boostTimers.rank===Infinity")

@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.16',
+  surum: '0.17',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.16, // Çift sprite merkezleri arası 0.32 kare (önce 0.48).
@@ -64,7 +64,7 @@ export const C = {
   shield: 10,
   freeze: 9,
   fort: 15,
-  spin: 4,
+  spin: 2, // Tank rütbesi yükselince verilen kısa kalkan.
   flex: 1.2,
   burst: 0.42,
   ammo: 64,

@@ -519,7 +519,7 @@ export class Game {
     this.flex -= dt;
     if (this.fort > 0 && (this.fort -= dt) <= 0) this.wall(false);
     if (!this.hero.active && (this.respawn -= dt) <= 0) this.revive();
-    if (this.count < this.activeLimit && this.sent < this.waveGoal && this.freeze <= 0 && (this.spawn -= dt) <= 0)
+    if (this.count < this.activeLimit && this.sent < this.waveGoal && (this.spawn -= dt) <= 0)
       this.launch();
     for (let i = 0; i < this.units.length; i++) {
       const t = this.units[i];

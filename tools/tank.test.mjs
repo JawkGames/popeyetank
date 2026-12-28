@@ -162,3 +162,30 @@ test('steel takes four separate quadrant hits in all directions; ordinary shots 
   assert.equal(m.impact(shot),undefined);
  }
 });
+
+test('pickup and both rank rewards grant exactly two seconds of protection, preserving longer shield',()=>{
+ for(const kind of ['pickup','short','long']){
+  const g=frozenRun();
+  g.hero.shield=0;
+  if(kind==='pickup')g.power('spinach');else g.boost('rank',kind==='long');
+  assert.equal(g.effectiveRank,1);assert.equal(g.hero.shield,2);
+  tick(g,2.1);assert.ok(g.hero.shield<=0);
+ }
+ const g=frozenRun();g.hero.shield=7;g.power('spinach');assert.equal(g.hero.shield,7);
+});
+test('ordinary enemies continue to spawn during freeze and stop instantly without overlap, even when a port frees',()=>{
+ const g=run(1);g.power('clock');tick(g,5);
+ assert.equal(g.sent,3);assert.equal(g.count,3);assert.ok(g.freeze>0);
+ const frozen=g.units.slice(1).filter(t=>t.active);
+ assert.deepEqual(frozen.map(t=>t.x).sort((a,b)=>a-b),[0,8,16]);assert.ok(frozen.every(t=>t.y===0&&t.cool===tanks[t.type].delay));
+ assert.equal(g.shots.filter(p=>p.active&&p.enemy).length,0);
+ g.kill(frozen[0]);tick(g,2.25);assert.equal(g.sent,4);assert.equal(g.count,3);assert.ok(g.units.slice(1).filter(t=>t.active).every(t=>t.y===0));
+ g.freeze=0;tick(g,.3);assert.ok(g.units.slice(1).some(t=>t.active&&t.cool<tanks[t.type].delay));
+});
+test('a boss can also spawn during global freeze and its special cooldown does not advance',()=>{
+ const g=run(5);g.boost('freeze',true);tick(g,1);
+ const t=g.units.find(t=>t.active&&t.type===g.bossType);
+ assert.ok(t);assert.equal(t.x,8);assert.equal(t.y,1);assert.equal(t.special,4);assert.equal(t.cool,tanks[t.type].delay);
+ assert.equal(g.shots.filter(p=>p.active&&p.enemy).length,0);
+ g.freeze=0;tick(g,.3);assert.ok(t.special<4);
+});

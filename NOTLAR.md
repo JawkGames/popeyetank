@@ -1,3 +1,8 @@
+# Popeye Tank · v0.17
+
+- Tank yükseltmesiyle kazanılan geçici kalkan 4 yerine 2 saniye. Yerdeki ıspanak ve reklam rütbe yükseltmesi aynı süreyi kullanır; mevcut daha uzun kalkanı kısaltmaz.
+- Dondurma sırasında normal dalga ve boss doğuşu devam eder. Yeni düşmanlar da anında donar, buz efekti alır ve donma bitene dek hareket/atış/yetenek kullanmaz. Eşzamanlı sayı sınırı ve dolu çıkış koruması korunur.
+
 # Popeye Tank · v0.16
 
 - Normal düşmanlarda çelik kırabilen tek tür üç canlı sarı makinisttir. Dört canlı Viking çeliği kıramaz; bosslar ve oyuncunun mevcut çelik delme özelliği korunur.
@@ -67,7 +72,7 @@ Boss: her 5. bölümde (5, 10, 15…) dalganın 20. tankı. Sırayla dalgıç, m
 
 Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 500 puan verir.
 
-- Ispanak sırayla hızlı mermi, aynı anda iki mermi ve çelik delme verir. Koruma 4 saniye, kas gösterisi 1,2 saniye. Ölünce yükseltmeler sıfırlanır.
+- Ispanak sırayla hızlı mermi, aynı anda iki mermi ve çelik delme verir. Koruma 2 saniye, kas gösterisi 1,2 saniye. Ölünce yükseltmeler sıfırlanır.
 - Çapa ekrandaki rakipleri yok eder. Saat 9 saniye dondurur.
 - Kürek 15 saniye çelik siper kurar. Ardından tuğla siper yenilenir.
 - Kalkan 10 saniye korur. Can bir hak ekler.
