@@ -59,6 +59,8 @@ export default {
   bossSummoner: "Pirate carrier",
   bossMeteor: "Meteor king",
   bossCrusher: "Armored giant",
+  bossFrost: "Icebreaker Captain",
+  bossPhantom: "Phantom Captain",
   bossArena: "No base. Use cover and defeat the boss!",
   soundAll: "Music and effects",
   soundFX: "Effects only",

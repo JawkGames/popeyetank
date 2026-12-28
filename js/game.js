@@ -1,4 +1,4 @@
-import { C, tanks, waves, powers, BOOSTS } from './config.js';
+import { C, tanks, waves, powers, BOOSTS, bossTypes, bossIndex, powerDrop } from './config.js';
 import { Tiles, index, HOME } from './tiles.js';
 const X = [0, 1, 0, -1],
   Y = [-1, 0, 1, 0],
@@ -93,7 +93,7 @@ export class Game {
   // Üs tehlikede mi (düşman üsse yakın) ya da son can mı: destek düğmesi yanar.
   danger() {
     if (this.lives <= 1) return true;
-    if(this.bossLevel)return this.hazards?.length>0;
+    if(this.bossLevel)return this.hazards?.length>0||this.iceFields?.length>0||this.units.some(t=>t.active&&t.portal);
     for (let i = 1; i < this.units.length; i++) {
       const t = this.units[i];
       if (t.active && t.y >= H - 1 - C.danger && abs(t.x - C.base) <= C.danger) return true;
@@ -108,13 +108,13 @@ export class Game {
     for (const list of [this.units, this.shots, this.effects, this.items])
       for (const a of list) a.active = false;
     this.map=new Tiles(++this.stage);this.save.unlockStage?.(this.stage);
-    this.bossLevel=this.map.arena;this.bossType=4+((Math.floor(this.stage/C.bossEvery)-1)%3);
+    this.bossLevel=this.map.arena;this.bossType=bossTypes[bossIndex(this.stage)];
     this.waveGoal=this.bossLevel?1:Math.min(C.maxWave,C.wave+Math.floor((this.stage-1)*.8));
     this.activeLimit=Math.min(C.maxLimit,C.limit+Math.floor((this.stage-1)/8));
     const inherited=Object.keys(this.boostTimers||{}).filter(id=>this.boostScopes[id]==='life'&&this.activeBoost(id));
     this.boostTimers=Object.fromEntries(inherited.map(id=>[id,Infinity]));
     this.boostScopes=Object.fromEntries(inherited.map(id=>[id,'life']));
-    this.hazards=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
+    this.hazards=[];this.iceFields=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
     this.tally = new Uint8Array(tanks.length);
     this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
     this.initial = this.score;
@@ -145,7 +145,7 @@ export class Game {
     t.walk = t.slide = t.hurt = 0;
     t.last = -1;
     t.flash = flash;
-    t.stuck=false;t.moving=false;t.special= t.type&&tanks[t.type].boss?4:0;t.charge=0;t.callCount=0;t.hitCooldown=0;
+    t.stuck=false;t.moving=false;t.special= t.type&&tanks[t.type].boss?4:0;t.charge=0;t.callCount=0;t.hitCooldown=0;t.portal=null;
   }
   occupied(t, x, y) {
     for (let i = 0; i < this.units.length; i++) {
@@ -191,7 +191,7 @@ export class Game {
     if(this.bossLevel){
       if(this.occupied(null,8,1))return;
       const u=free(this.units);if(!u)return;
-      this.place(u,this.bossType,8,1,2);u.hp+=Math.min(36,Math.floor(this.stage/5-1)*2);u.maxHp=u.hp;
+      this.place(u,this.bossType,8,1,2);u.hp+=Math.min(36,Math.floor(this.stage/C.bossEvery-1)*2);u.maxHp=u.hp;
       this.sent++;this.count++;this.burst(8,1,1);return;
     }
     const j=Math.floor(Math.random()*C.ports.length);
@@ -206,6 +206,15 @@ export class Game {
     if(!t.active||!tanks[t.type].boss)return;
     t.charge=Math.max(0,t.charge-dt);t.hitCooldown=Math.max(0,t.hitCooldown-dt);t.special-=dt;
     const spec=tanks[t.type],phase=t.hp<(t.maxHp||spec.hp)/3?2:t.hp<(t.maxHp||spec.hp)*2/3?1:0;
+    if(t.portal){
+      t.portal.delay-=dt;
+      if(t.portal.delay<=0){
+        const {x,y}=t.portal;t.portal=null;
+        if(this.map.open(x,y)&&!this.occupied(t,x,y)&&(!this.hero.active||!near(this.hero,x,y,2.1))){
+          this.burst(t.x,t.y,3);t.x=x;t.y=y;t.last=-1;t.stuck=false;t.slide=0;this.burst(x,y,3);
+        }
+      }
+    }
     if(t.special<=0){
       t.special=Math.max(3.6,6.8-phase*.7);
       if(spec.special==='summon'){
@@ -221,6 +230,19 @@ export class Game {
         }
       }else if(spec.special==='charge'){
         t.charge=1.65;t.shield=Math.max(t.shield,1.15);
+      }else if(spec.special==='frost'&&this.hero.active){
+        const x=round(this.hero.x),y=round(this.hero.y);
+        for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]].slice(0,phase?5:3)){
+          const cx=x+dx,cy=y+dy;
+          if(this.map.open(cx,cy)&&!this.iceFields.some(f=>f.x===cx&&f.y===cy))
+            this.iceFields.push({x:cx,y:cy,delay:.9,life:5.9});
+        }
+      }else if(spec.special==='portal'&&!t.portal){
+        // The destination is visibly marked before relocation. Never land on
+        // the player, another tank, or a blocked cell.
+        const choices=[[2,2],[8,2],[14,2],[2,7],[8,6],[14,7],[5,10],[11,10]].filter(([x,y])=>
+          this.map.open(x,y)&&!this.occupied(t,x,y)&&!near(t,x,y,3)&&(!this.hero.active||!near(this.hero,x,y,2.1)));
+        if(choices.length){const [x,y]=choices[Math.floor(Math.random()*choices.length)];t.portal={x,y,delay:1.15}}
       }
     }
     if(t.charge>0&&t.hitCooldown<=0&&this.hero.active&&near(t,this.hero.x,this.hero.y,1.03)){
@@ -267,7 +289,8 @@ export class Game {
     return dir;
   }
   move(t, d, dt) {
-    const speed=tanks[t.type].speed*dt*(t.type?(t.charge>0?1.8:1):(this.activeBoost('speed')?1.32:1));
+    const chilled=!t.type&&this.iceFields.some(f=>f.delay<=0&&near(t,f.x,f.y,.72));
+    const speed=tanks[t.type].speed*dt*(t.type?(t.charge>0?1.8:1):(this.activeBoost('speed')?1.32:1))*(chilled?.5:1);
     t.moving = false;
     if (d < 0) {
       t.slide -= dt;
@@ -360,7 +383,7 @@ export class Game {
         a.x = round(t.x);
         a.y = round(t.y);
         a.life = C.expiry;
-        a.id = Math.floor(Math.random() * powers.length);
+        a.id = powerDrop();
       }
     }
   }
@@ -486,6 +509,8 @@ export class Game {
     if(this.time>=this.offerNext||(this.danger()&&this.time>=this.offerNext-10)){this.offerNext=this.time+C.offerGap;this.offerUntil=this.time+C.offerTime;}
     for(const h of this.hazards){h.life-=dt;if(h.life<=0&&h.active){h.active=false;this.burst(h.x,h.y);if(this.hero.active&&near(this.hero,h.x,h.y,.73))this.hit(this.hero);}}
     this.hazards=this.hazards.filter(h=>h.active);
+    for(const f of this.iceFields){f.delay-=dt;f.life-=dt}
+    this.iceFields=this.iceFields.filter(f=>f.life>0);
     if(this.state!=='play')return;
     this.freeze-=dt;
     this.flex -= dt;
@@ -501,6 +526,7 @@ export class Game {
       t.hurt -= dt;
       if(i&&tanks[t.type].boss)this.bossTick(t,dt);
       if(this.state!=='play')return;
+      if(t.portal)continue;
       this.move(t,i?this.ai(t):input.dir,dt);
       if (i || input.fire) this.shoot(t);
     }

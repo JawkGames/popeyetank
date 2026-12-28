@@ -1,4 +1,4 @@
-import { C } from './config.js';
+import { C,bossIndex } from './config.js';
 // Her plan 10 satır. Harfler sol yarı ve orta sütunu tarif eder.
 // Çift koridor, siper, rıhtım, ada, buz ve sazlık desenleri.
 const strips = {
@@ -67,13 +67,15 @@ export const levels = [
 // Deterministic original-classic arenas: no base in every fifth boss encounter.
 export function bossLayout(stage) {
   const cells=Array(C.cols*C.rows).fill('.');
-  const kind=(Math.floor(stage/C.bossEvery)-1)%3;
+  const kind=bossIndex(stage);
   const put=(x,y,t)=>{cells[y*C.cols+x]=t};
   for(const [x,y] of [[3,3],[4,3],[12,3],[13,3],[3,8],[4,8],[12,8],[13,8]])put(x,y,'s');
   for(const [x,y] of [[6,5],[10,5],[6,9],[10,9]])put(x,y,kind===2?'s':'b');
   if(kind===1){for(const x of [2,14])for(const y of [5,6])put(x,y,'b')}
   if(kind===0){for(const x of [1,15])for(const y of [9,10])put(x,y,'g')}
   if(kind===2){for(const x of [5,11])put(x,6,'i')}
+  if(kind===3){for(const x of [2,5,11,14])for(const y of [5,7])put(x,y,'i');for(const x of [6,10])put(x,3,'b')}
+  if(kind===4){for(const x of [2,14])for(const y of [6,7])put(x,y,'g');for(const x of [7,9])put(x,9,'s')}
   return cells.join('');
 }
 function rand(stage,y,salt){let n=(Math.imul(stage>>>0,0x9e3779b1)^Math.imul(y+1,0x85ebca6b)^salt)>>>0;n^=n>>>16;n=Math.imul(n,0x7feb352d)>>>0;n^=n>>>15;return (n>>>0)/4294967296}
@@ -92,6 +94,9 @@ export function layout(stage) {
     }
     let row=half+half.slice(0,-1).split('').reverse().join('');
     if(!plan){let a=row.split('');for(const x of [0,8,16])a[x]='.';row=a.join('')}
+    // Central enemy entry: steel directly beneath the spawn on every
+    // normal stage, preventing an immediate straight shot at the base.
+    if(y===0){const a=row.split('');a[C.ports[1]]='s';row=a.join('')}
     out+=row;
   }
   return out+'.......bbb.......'+'.......bHb.......';

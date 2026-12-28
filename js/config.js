@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.13',
+  surum: '0.14',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.24,
@@ -109,7 +109,18 @@ export const tanks = [
   { id: 'mechanicBoss', boss: true, special:'meteor', scale: 1.65, speed: 1.7, hp: 18, shot: 8, delay: 0.85, steel: true, twin: true, points: 2000, color: '#d8642c' },
   { id: 'vikingBoss', boss: true, special:'charge', scale: 1.7, speed: 1.1, hp: 22, shot: 7.5, delay: 0.75, steel: true, twin: true, points: 2500, color: '#d8642c' },
   {id:'scout',speed:3.05,hp:1,shot:6.1,delay:1.65,points:150,color:'#df5030'},
+  {id:'frostBoss',boss:true,special:'frost',scale:1.68,speed:1.25,hp:22,shot:6.5,delay:1.05,steel:true,twin:true,points:2800,color:'#65c9e9'},
+  {id:'phantomBoss',boss:true,special:'portal',scale:1.68,speed:1.8,hp:22,shot:7,delay:.95,steel:true,twin:true,points:3000,color:'#8760be'},
 ];
 // Dalgalarda yalnız normal tanklar (1-3); boss ayrıca gelir.
 export const waves = ['1117111211', '1171217213', '1731213272', '2172321733', '3272137323'];
 export const powers = ['spinach','anchor','clock','shovel','shield','life'];
+// Every fifth stage rotates the five bosses. Scout keeps its original type ID.
+export const bossTypes = Object.freeze([4,5,6,8,9]);
+export function bossIndex(stage){
+  return Math.max(0,Math.floor(stage/C.bossEvery)-1)%bossTypes.length;
+}
+// Rank spinach used to be 1/6 of drops; now exactly 1/3.
+export function powerDrop(r=Math.random()){
+  return r<1/3?0:1+Math.min(powers.length-2,Math.floor((r-1/3)*1.5*(powers.length-1)));
+}

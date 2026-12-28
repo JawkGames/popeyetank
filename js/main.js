@@ -4,7 +4,7 @@ import { Save } from './save.js';
 import { Localization } from './i18n.js';
 import { LANGUAGES } from './lang/index.js';
 import { AudioManager } from './audio.js';
-import { C, tanks, BOOSTS } from './config.js';
+import { C, tanks, BOOSTS, bossTypes } from './config.js';
 import { Art, canvas, variant } from './sprites.js';
 import { Renderer, cover } from './render.js';
 import { Game } from './game.js';
@@ -75,7 +75,7 @@ function icon(name, index, size) {
 }
 function soundIcon(){const n=audio.soundState;$('sound').replaceChildren(icon('controls',[6,7,8][n],60));$('sound').setAttribute('aria-label',t(['soundAll','soundFX','soundOff'][n]));}
 function unitIcon(type,hp,size,rank=0){const cv=hidpiCanvas(size);art.icon(cv.getContext('2d'),type,hp,size/2,size/2,size,rank);return cv}
-function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher'][type-4]||'boss')}
+function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom'][bossTypes.indexOf(type)]||'boss')}
 function words() {
   for (const el of document.querySelectorAll('[data-word]')) el.textContent = t(el.dataset.word);
   $('best').textContent='★ '+t('best')+' '+save.hiScore; $('play').textContent=save.highestStage>1?t('continueStage',{n:save.highestStage}):t('play');$('restartCampaign').hidden=save.highestStage===1;$('restartCampaign').textContent=t('play');
@@ -160,7 +160,7 @@ function display(state) {
   switch (state) {
     case 'intro':
       title(t('stage') + ' ' + game.stage);
-      panel.append(game.bossLevel?icon('bosses',(game.bossType-4)*3,125):icon('terrain',5,106));
+      panel.append(game.bossLevel?icon('bosses',bossTypes.indexOf(game.bossType)*3,125):icon('terrain',5,106));
       line(game.bossLevel?bossName(game.bossType)+' · '+t('bossArena'):t('ready'));
       break;
     case 'boost': {

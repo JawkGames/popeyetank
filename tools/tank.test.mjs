@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../js/game.js';
-import {C,tanks,BOOSTS} from '../js/config.js';
+import {C,tanks,BOOSTS,bossTypes,bossIndex,powerDrop} from '../js/config.js';
 import {layout} from '../js/levels.js';
 import {Tiles,HOME} from '../js/tiles.js';
 import {variant} from '../js/sprites.js';
@@ -11,10 +11,10 @@ function run(stage=1){const g=new Game(audio,save,()=>{});g.start(false,stage);g
 function tick(g,seconds){for(let i=0;i<Math.round(seconds/C.step);i++)g.tick(input)}
 function frozenRun(stage=1){let g=run(stage);g.spawn=Infinity;g.count=1;g.hero.shield=Infinity;return g;}
 test('classic and deterministic endless stages: all dimensions, boss only on fifth, exact repeat',()=>{
- for(let stage=1;stage<=2500;stage++){const s=layout(stage);assert.equal(s.length,C.cols*C.rows);assert.equal(s,layout(stage));assert.equal(s.includes('H'),stage%5!==0);if(stage>32&&stage%5)for(let y=0;y<11;y++)for(const x of [0,8,16])assert.equal(s[y*C.cols+x],'.')}
+ for(let stage=1;stage<=2500;stage++){const s=layout(stage);assert.equal(s.length,C.cols*C.rows);assert.equal(s,layout(stage));assert.equal(s.includes('H'),stage%5!==0);if(stage>32&&stage%5)for(let y=0;y<11;y++)for(const x of [0,8,16])assert.equal(s[y*C.cols+x],y===1&&x===8?'s':'.')}
 });
 test('999 far stages have bounded wave size, concurrency, available slots',()=>{for(const n of [1,2,30,33,99,999,1000000,Number.MAX_SAFE_INTEGER-8]){let g=run(n);assert.ok(g.waveGoal<=C.maxWave);assert.ok(g.activeLimit<=C.maxLimit);assert.ok(g.units.length>g.activeLimit);assert.ok(g.hero.active)}});
-test('Scout is distinct and quickest; progressive real armor states render separate bitmaps',()=>{assert.ok(tanks[7].speed>tanks[1].speed&&tanks[7].speed>tanks[2].speed);assert.equal(tanks[2].hp,3);assert.equal(tanks[3].hp,4);for(const i of [2,3])assert.equal(new Set(Array.from({length:tanks[i].hp},(_,j)=>variant(i,j+1,tanks[i].hp).join(':'))).size,tanks[i].hp);for(const i of [4,5,6])assert.equal(new Set([tanks[i].hp,Math.ceil(tanks[i].hp/2),1].map(h=>variant(i,h,tanks[i].hp).join(':'))).size,3)});
+test('Scout is distinct and quickest; progressive real armor states render separate bitmaps',()=>{assert.ok(tanks[7].speed>tanks[1].speed&&tanks[7].speed>tanks[2].speed);assert.equal(tanks[2].hp,3);assert.equal(tanks[3].hp,4);for(const i of [2,3])assert.equal(new Set(Array.from({length:tanks[i].hp},(_,j)=>variant(i,j+1,tanks[i].hp).join(':'))).size,tanks[i].hp);for(const i of bossTypes)assert.equal(new Set([tanks[i].hp,Math.ceil(tanks[i].hp/2),1].map(h=>variant(i,h,tanks[i].hp).join(':'))).size,3)});
 test('short support lasts stage, long support crosses stages but resets on actual death',()=>{
  for(const id of ['rank','double','steel','speed','rapid','pierce','magnet']){
    let g=frozenRun();assert.equal(g.boost(id,false),true);assert.equal(g.boostScope(id),'stage');assert.equal(g.boost(id,true),false);
@@ -55,7 +55,7 @@ test('short freeze and shield bounded; long renews per stage without permanent i
 test('rank temporary never changes earned rank; actual twin shots and piercing',()=>{const g=frozenRun();g.boost('rank',false);assert.equal(g.effectiveRank,1);assert.equal(g.rank,0);g.boost('double',true);g.boost('pierce',true);g.shoot(g.hero);const shots=g.shots.filter(s=>s.active&&!s.enemy);assert.equal(shots.length,2);assert.ok(shots.every(s=>s.steel));});
 test('freeze long stage reward pulses and does not permanently stop play',()=>{const g=frozenRun();g.boost('freeze',true);assert.ok(g.freeze>0);tick(g,17);assert.ok(g.freeze<0);tick(g,8);assert.ok(g.freeze>0);tick(g,5);assert.ok(g.freeze<0);});
 test('normal wave expands gradually with scout available',()=>{const a=run(1),b=run(29),c=run(99);assert.ok(a.waveGoal<b.waveGoal&&b.waveGoal<c.waveGoal);let scouts=0;for(let i=0;i<b.waveGoal;i++){b.launch();for(const u of b.units.slice(1)){if(u.active){if(u.type===7)scouts++;u.active=false;b.count--}}}assert.ok(scouts>0);assert.equal(b.sent,b.waveGoal)});
-test('boss arena no base; all three bosses trigger unique abilities and can clear',()=>{for(const stage of [5,10,15]){const g=run(stage);assert.equal(g.map.type.includes('H'),false);g.launch();assert.equal(g.waveGoal,1);let t=g.units.find(u=>u.active&&u.type===g.bossType);assert.ok(t);t.special=0;g.bossTick(t,.1);if(stage===5)assert.ok(g.count>1);if(stage===10)assert.ok(g.hazards.length>=2);if(stage===15)assert.ok(t.charge>0&&t.shield>0);g.fortify(5);assert.ok(!g.map.type.includes('H'));for(const e of g.units.slice(1))if(e.active)g.kill(e);g.tick(input);assert.equal(g.state,'clear')}});
+test('boss arena no base; all five bosses trigger unique abilities and can clear',()=>{for(const stage of [5,10,15,20,25]){const g=run(stage);assert.equal(g.map.type.includes('H'),false);g.launch();assert.equal(g.waveGoal,1);let t=g.units.find(u=>u.active&&u.type===g.bossType);assert.ok(t);t.special=0;g.bossTick(t,.1);if(stage===5)assert.ok(g.count>1);if(stage===10)assert.ok(g.hazards.length>=2);if(stage===15)assert.ok(t.charge>0&&t.shield>0);if(stage===20)assert.ok(g.iceFields.length>=2);if(stage===25)assert.ok(t.portal&&t.portal.delay>0);g.fortify(5);assert.ok(!g.map.type.includes('H'));for(const e of g.units.slice(1))if(e.active)g.kill(e);g.tick(input);assert.equal(g.state,'clear')}});
 test('meteor warning permits dodging; no hit if outside warning',()=>{let g=run(10);g.hero.shield=0;const lives=g.lives;g.hazards=[{x:8,y:5,life:.01,active:true}];g.hero.x=1;g.hero.y=11;g.tick(input);assert.equal(g.lives,lives);g.hazards=[{x:1,y:11,life:.01,active:true}];g.hero.shield=0;g.tick(input);assert.equal(g.lives,lives-1)});
 test('life and near/all bomb rewards honest one-shot, stage saves preserved',()=>{let g=run();let n=g.lives;g.boost('life',false);assert.equal(g.lives,n+1);g=run();n=g.lives;g.boost('life',true);assert.equal(g.lives,n+2);assert.equal(g.boost('life',true),false)});
 function mockAd(consent=true){
@@ -73,4 +73,37 @@ test('endless routes connect every open spawn to the defense area',()=>{
  for(const x of [0,8,16])assert.ok(seen.has(x),String(n));
  assert.ok(seen.has(11*C.cols+5),String(n));
  }
+});
+
+test('normal-stage central spawn always starts with steel exactly one cell below, not on the spawn',()=>{
+ for(let stage=1;stage<5001;stage++){const g=new Tiles(stage);if(g.arena)continue;
+  assert.ok(g.open(8,0));assert.equal(g.type[C.cols+8],'s');assert.equal(g.mask[C.cols+8],15);
+  assert.equal(g.impact({x:8,y:1,d:2,enemy:true,steel:false}),'metal');assert.equal(g.type[C.cols+8],'s');
+ }
+});
+test('five boss cycle preserves first three and introduces two distinct new arenas',()=>{
+ assert.deepEqual(Array.from({length:10},(_,i)=>bossTypes[bossIndex((i+1)*5)]),[4,5,6,8,9,4,5,6,8,9]);
+ assert.notEqual(layout(20),layout(25));
+});
+test('rank spinach is exactly twice the original probability, other pickups remain available',()=>{
+ const counts=Array(6).fill(0);
+ for(let i=0;i<15000;i++)counts[powerDrop((i+.5)/15000)]++;
+ assert.deepEqual(counts,[5000,2000,2000,2000,2000,2000]);
+ const g=run(1);const orig=Math.random;
+ try{Math.random=()=>.30;g.place(g.units[1],1,4,4,2,true);g.count=1;g.kill(g.units[1]);assert.equal(g.items.find(x=>x.active).id,0);}
+ finally{Math.random=orig}
+});
+test('icebreaker fields are telegraphed, halve movement and expire',()=>{
+ let g=run(20);g.launch();const t=g.units.find(u=>u.active&&u.type===8);
+ g.hero.x=8;g.hero.y=11;g.hero.d=0;t.special=0;g.bossTick(t,.1);assert.ok(g.iceFields.some(f=>f.x===8&&f.y===11&&f.delay>0));
+ g.iceFields=[{x:8,y:11,delay:0,life:4}];g.move(g.hero,0,.1);const slow=11-g.hero.y;
+ g.hero.x=8;g.hero.y=11;g.hero.d=0;g.iceFields=[];g.move(g.hero,0,.1);assert.ok(Math.abs((11-g.hero.y)/slow-2)<1e-8);
+ g.iceFields=[{x:8,y:11,delay:0,life:.001}];g.tick(input);assert.equal(g.iceFields.length,0);
+});
+test('phantom telegraphs a relocation and never arrives onto the player',()=>{
+ const g=run(25);g.launch();const t=g.units.find(u=>u.active&&u.type===9);t.special=0;g.bossTick(t,.1);
+ assert.ok(t.portal);const {x,y}=t.portal;assert.ok(g.map.open(x,y));const old=[t.x,t.y];
+ g.bossTick(t,.5);assert.deepEqual([t.x,t.y],old);
+ g.bossTick(t,.7);assert.deepEqual([t.x,t.y],[x,y]);assert.equal(t.portal,null);
+ t.portal={x:g.hero.x,y:g.hero.y,delay:.01};g.bossTick(t,.1);assert.deepEqual([t.x,t.y],[x,y]);
 });

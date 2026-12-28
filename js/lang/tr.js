@@ -59,6 +59,8 @@ export default {
   bossSummoner: "Korsan taşıyıcı",
   bossMeteor: "Meteor kralı",
   bossCrusher: "Zırh devi",
+  bossFrost: "Buzkıran kaptan",
+  bossPhantom: "Hayalet kaptan",
   bossArena: "Üs yok. Siperleri kullan, boss’u yen!",
   soundAll: "Müzik ve efekt",
   soundFX: "Yalnız efekt",

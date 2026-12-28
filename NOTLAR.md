@@ -1,4 +1,11 @@
-# Popeye Tank · v0.13
+# Popeye Tank · v0.14
+
+## v0.14
+- Buzkıran (20. bölüm) buz alanlarıyla oyuncuyu geçici yavaşlatır; Hayalet Kaptan (25. bölüm) önceden işaretlenmiş güvenli boş konuma geçer. Beş boss sonsuz döngüde.
+- 24 yeni bağımsız yön/hasar görseli ve 4 gerçek alfa efekt; donan düşmanlar mavi ton ve buz girdabı alır, kalkanla karışmaz.
+- Normal bölümde merkez çıkışın 1 kare altında çelik blok daima bulunur. Ispanak/rütbe bonusu koşullu olasılığı 1/6 → 1/3.
+- 16 dilin tamamı AAB aşamasında kontrol edilmeli.
+
 
 ## v0.13 kontrol ve ekran
 - Ana ekranda ve duraklat menüsünde kalıcı kontrol tercihi: varsayılan saydam, dokunulan noktada beliren joystick veya dört yön tuşu. Yön ve ateş ayrı parmaklarla eş zamanlı çalışır.

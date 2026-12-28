@@ -46,14 +46,20 @@ with sync_playwright() as pw:
  assert 'pressed' not in p.locator('#fire').get_attribute('class')
  assert p.evaluate("JSON.parse(localStorage.getItem('popeyetank.v1')).settings.controlMode==='joystick'")
  passed.append('separate pause, classic arrows, floating joystick, simultaneous two-finger fire and movement')
+ # Freeze draws the tinted original tank and the separate generated ice aura.
+ p.evaluate("""()=>{const g=window.__TANK_QA;g.units.slice(1).forEach(t=>t.active=false);g.place(g.units[1],1,8,4,2,false);g.count=1;g.spawn=Infinity;g.freeze=4;window.__freezeDraws=[];const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src?.includes('diver.webp')||img.src?.includes('weather.webp'))window.__freezeDraws.push({src:img.src,sx:args[0],sy:args[1],filter:this.filter});return orig.call(this,img,...args)}}""")
+ p.wait_for_function("window.__freezeDraws.some(d=>d.src.includes('diver.webp')&&d.filter.includes('hue-rotate'))&&window.__freezeDraws.some(d=>d.src.includes('weather.webp')&&d.sx===0&&d.sy===0)")
+ p.screenshot(path='/tmp/tank-freeze-qa.png');p.evaluate("window.__TANK_QA.freeze=0");passed.append('freeze tint and separate frost effect in actual canvas')
  p.locator('#boostB').click();assert p.locator('.boost-card').count()==11;assert p.locator('.short-ad').count()==11;assert p.locator('.long-ad').count()==11;p.screenshot(path='/tmp/tank-boost-qa.png')
  p.locator('.boost-card').nth(0).locator('.short-ad').click();p.wait_for_function("window.__TANK_QA.effectiveRank===1");assert p.evaluate("window.__TANK_QA.boostScope('rank')==='stage' && window.__TANK_QA.boostTimers.rank===Infinity")
  p.locator('#boostB').click();p.locator('.boost-card').nth(1).locator('.long-ad').click();p.wait_for_function("window.__TANK_QA.boostTimers.double===Infinity");assert p.evaluate("window.__TANK_QA.boostScope('double')==='life'");passed.append('11 offers, short-stage and long-life rewards via actual UI preview')
  p.evaluate("()=>{let g=window.__TANK_QA;g.next();g.state='play';g.spawn=Infinity;g.hero.shield=0;}");assert p.evaluate("window.__TANK_QA.activeBoost('double')&&!window.__TANK_QA.activeBoost('rank')");p.evaluate("()=>{let g=window.__TANK_QA;g.rank=1;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.effectiveRank===0&&window.__TANK_QA.lives===3&&window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.lives===2&&window.__TANK_QA.hero.active&&!window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.lives=1;g.hero.shield=0;g.hit(g.hero);}");p.wait_for_function("window.__TANK_QA.state==='over'");assert p.locator('#shade').is_visible();passed.append('armor downgrade, immediate respawn, support reset and final game over')
- for stage in (5,10,15):
-  p.evaluate("n=>window.__TANK_QA.start(false,n)",stage);p.wait_for_function("window.__TANK_QA.state==='play'");p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.type>=4&&t.type<=6)");
+ for stage in (5,10,15,20,25):
+  p.evaluate("n=>window.__TANK_QA.start(false,n)",stage);p.wait_for_function("window.__TANK_QA.state==='play'");p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.type===window.__TANK_QA.bossType)");
   assert p.evaluate("!window.__TANK_QA.map.type.includes('H')");assert p.locator('#bossInfo').is_visible()
-  p.evaluate("()=>{let g=window.__TANK_QA,t=g.units.find(t=>t.active&&t.type>=4&&t.type<=6);t.special=0;}")
+  p.evaluate("()=>{let g=window.__TANK_QA,t=g.units.find(t=>t.active&&t.type===g.bossType);t.special=0;}")
+  if stage==20:p.wait_for_function("window.__TANK_QA.iceFields.length>0")
+  if stage==25:p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.portal)")
   p.wait_for_timeout(300);p.screenshot(path=f'/tmp/tank-boss-{stage}-qa.png')
   passed.append('boss arena '+str(stage))
  # Reproduce the owner's 2048×945 screenshot plus common landscape phones.
