@@ -10,10 +10,10 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.14',
+  surum: '0.15',
   headScale: 1.6,
   bossEvery: 5,
-  twinGap: 0.24,
+  twinGap: 0.16, // Çift sprite merkezleri arası 0.32 kare (önce 0.48).
   anchorBoss: 4,
   cols: 17,
   rows: 13,
@@ -112,6 +112,14 @@ export const tanks = [
   {id:'frostBoss',boss:true,special:'frost',scale:1.68,speed:1.25,hp:22,shot:6.5,delay:1.05,steel:true,twin:true,points:2800,color:'#65c9e9'},
   {id:'phantomBoss',boss:true,special:'portal',scale:1.68,speed:1.8,hp:22,shot:7,delay:.95,steel:true,twin:true,points:3000,color:'#8760be'},
 ];
+// Oyuncu rütbesi I–IV: önceki yükseltmelerden daha belirgin, kademeli arcade atış temposu.
+// Hız kare/sn, bekleme saniye, sınır tekli atışların eşzamanlı sayısı.
+export const rankFire = Object.freeze([
+  Object.freeze({speed:tanks[0].shot, cooldown:C.fire, limit:1}),
+  Object.freeze({speed:C.fastShot, cooldown:.28, limit:2}),
+  Object.freeze({speed:14, cooldown:C.doubleRate, limit:3}),
+  Object.freeze({speed:15, cooldown:.18, limit:4}),
+]);
 // Dalgalarda yalnız normal tanklar (1-3); boss ayrıca gelir.
 export const waves = ['1117111211', '1171217213', '1731213272', '2172321733', '3272137323'];
 export const powers = ['spinach','anchor','clock','shovel','shield','life'];

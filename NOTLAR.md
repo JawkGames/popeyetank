@@ -1,3 +1,9 @@
+# Popeye Tank · v0.15
+
+## v0.15
+- I–IV tank kademeleri: atış aralığı 0,34 → 0,28 → 0,22 → 0,18 sn, mermi hızı 8 → 13 → 14 → 15 kare/sn. Eşzamanlı tekli mermiler 1 → 2 → 3 → 4; seri atış ve çift mermi ödülleri korunur.
+- Oyuncu ve tüm bossların çift mermi merkez aralığı üçte bir azaltıldı (0,48 → 0,32 kare). Tek mermi, boss mermi hızı ve ödül süreleri değişmedi.
+
 # Popeye Tank · v0.14
 
 ## v0.14

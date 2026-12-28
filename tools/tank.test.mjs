@@ -107,3 +107,31 @@ test('phantom telegraphs a relocation and never arrives onto the player',()=>{
  g.bossTick(t,.7);assert.deepEqual([t.x,t.y],[x,y]);assert.equal(t.portal,null);
  t.portal={x:g.hero.x,y:g.hero.y,delay:.01};g.bossTick(t,.1);assert.deepEqual([t.x,t.y],[x,y]);
 });
+
+test('all four player ranks progressively increase real shot speed and cadence; rapid bonus still stacks',()=>{
+ const speed=[],cool=[],limits=[];
+ for(let rank=0;rank<4;rank++){
+  const g=frozenRun();g.rank=rank;g.shoot(g.hero);speed.push(g.shots.find(p=>p.active).speed);cool.push(g.hero.cool);
+  for(let i=0;i<6;i++){g.hero.cool=0;g.shoot(g.hero);}
+  limits.push(g.shots.filter(p=>p.active&&!p.enemy).length);
+  g.shots.forEach(p=>p.active=false);g.hero.cool=0;g.boost('rapid',true);g.shoot(g.hero);
+  assert.equal(g.hero.cool,cool[rank]*.63);
+ }
+ assert.deepEqual(speed,[8,13,14,15]);assert.deepEqual(cool,[.34,.28,.22,.18]);assert.deepEqual(limits,[1,2,3,4]);
+ const g=frozenRun();g.boost('rank',false);g.shoot(g.hero);assert.equal(g.shots.find(p=>p.active).speed,13);
+ g.next();g.shoot(g.hero);assert.equal(g.shots.find(p=>p.active).speed,8);
+});
+test('player and all five boss paired shots are symmetrical, closer and parallel in every heading',()=>{
+ for(const type of [0,...bossTypes])for(let d=0;d<4;d++){
+  const g=frozenRun(),t=type?g.units[1]:g.hero;
+  if(type)g.place(t,type,8,4,d);else{g.boost('double',true);t.d=d;}
+  t.cool=0;g.shoot(t);
+  const [p,q,...rest]=g.shots.filter(p=>p.active);
+  assert.ok(p&&q&&!rest.length);assert.equal(p.d,d);assert.equal(q.d,d);
+  assert.equal(p.speed,q.speed);
+  assert.ok(Math.abs(Math.hypot(p.x-q.x,p.y-q.y)-.32)<1e-9);
+  assert.ok(Math.abs((p.x+q.x)/2-t.x-[0,1,0,-1][d]*C.muzzle)<1e-9);
+  assert.ok(Math.abs((p.y+q.y)/2-t.y-[-1,0,1,0][d]*C.muzzle)<1e-9);
+  if(type)assert.equal(p.speed,tanks[type].shot);
+ }
+});

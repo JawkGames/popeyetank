@@ -53,6 +53,13 @@ with sync_playwright() as pw:
  p.locator('#boostB').click();assert p.locator('.boost-card').count()==11;assert p.locator('.short-ad').count()==11;assert p.locator('.long-ad').count()==11;p.screenshot(path='/tmp/tank-boost-qa.png')
  p.locator('.boost-card').nth(0).locator('.short-ad').click();p.wait_for_function("window.__TANK_QA.effectiveRank===1");assert p.evaluate("window.__TANK_QA.boostScope('rank')==='stage' && window.__TANK_QA.boostTimers.rank===Infinity")
  p.locator('#boostB').click();p.locator('.boost-card').nth(1).locator('.long-ad').click();p.wait_for_function("window.__TANK_QA.boostTimers.double===Infinity");assert p.evaluate("window.__TANK_QA.boostScope('double')==='life'");passed.append('11 offers, short-stage and long-life rewards via actual UI preview')
+ # Inspect actual paired projectiles in the running game after earning the reward.
+ result=p.evaluate("""()=>{const g=window.__TANK_QA;const prev=g.rank,oldCool=g.hero.cool,rankTimer=g.boostTimers.rank;delete g.boostTimers.rank;g.shots.forEach(p=>p.active=false);
+ const rows=[];for(let r=0;r<4;r++){g.rank=r;g.shots.forEach(p=>p.active=false);g.hero.cool=0;g.shoot(g.hero);const [a,b]=g.shots.filter(p=>p.active&&!p.enemy);rows.push([a.speed,g.hero.cool,Math.hypot(a.x-b.x,a.y-b.y)]);}
+ g.rank=prev;if(rankTimer!==undefined)g.boostTimers.rank=rankTimer;g.hero.cool=oldCool;g.shots.forEach(p=>p.active=false);return rows}""")
+ assert all(abs(row[2]-.32)<1e-8 for row in result),result
+ assert all(result[i][0]>result[i-1][0] and result[i][1]<result[i-1][1] for i in range(1,4)),result
+ passed.append('real game rank cadence and compact twin projectiles')
  p.evaluate("()=>{let g=window.__TANK_QA;g.next();g.state='play';g.spawn=Infinity;g.hero.shield=0;}");assert p.evaluate("window.__TANK_QA.activeBoost('double')&&!window.__TANK_QA.activeBoost('rank')");p.evaluate("()=>{let g=window.__TANK_QA;g.rank=1;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.effectiveRank===0&&window.__TANK_QA.lives===3&&window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.lives===2&&window.__TANK_QA.hero.active&&!window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.lives=1;g.hero.shield=0;g.hit(g.hero);}");p.wait_for_function("window.__TANK_QA.state==='over'");assert p.locator('#shade').is_visible();passed.append('armor downgrade, immediate respawn, support reset and final game over')
  for stage in (5,10,15,20,25):
   p.evaluate("n=>window.__TANK_QA.start(false,n)",stage);p.wait_for_function("window.__TANK_QA.state==='play'");p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.type===window.__TANK_QA.bossType)");

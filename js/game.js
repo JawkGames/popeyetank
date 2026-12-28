@@ -1,4 +1,4 @@
-import { C, tanks, waves, powers, BOOSTS, bossTypes, bossIndex, powerDrop } from './config.js';
+import { C, tanks, waves, powers, BOOSTS, bossTypes, bossIndex, powerDrop, rankFire } from './config.js';
 import { Tiles, index, HOME } from './tiles.js';
 const X = [0, 1, 0, -1],
   Y = [-1, 0, 1, 0],
@@ -321,11 +321,14 @@ export class Game {
   shoot(t) {
     if (t.cool > 0) return;
     const enemy = t.type !== 0,
-      s = tanks[t.type];
+      s = tanks[t.type],
+      profile = enemy ? null : rankFire[this.effectiveRank],
+      twin = enemy ? !!s.twin : this.activeBoost('double');
     if (!enemy) {
       let n = 0;
       for (let i = 0; i < this.shots.length; i++) if (this.shots[i].active && !this.shots[i].enemy) n++;
-      if(n>=(this.activeBoost('double')?4:this.effectiveRank>=2?2:1))return;
+      const limit = twin ? Math.max(4, profile.limit * 2) : profile.limit;
+      if(n + (twin ? 2 : 1) > limit)return;
     }
     const p = free(this.shots);
     if (!p) return;
@@ -333,10 +336,10 @@ export class Game {
     p.enemy = enemy;
     p.d = t.d;
     p.steel=enemy?s.steel:this.effectiveRank===3||this.activeBoost('pierce');
-    p.speed=!enemy&&this.effectiveRank?C.fastShot:s.shot;
+    p.speed=enemy?s.shot:profile.speed;
     p.x = t.x + X[t.d] * C.muzzle;
     p.y = t.y + Y[t.d] * C.muzzle;
-    if((enemy&&s.twin)||(!enemy&&this.activeBoost('double'))){
+    if(twin){
       // Boss iki namludan aynı anda ateş eder.
       const q = free(this.shots);
       if (q) {
@@ -349,7 +352,7 @@ export class Game {
         q.y -= oy;
       }
     }
-    t.cool=enemy?s.delay+Math.random()*C.fireJitter:(this.effectiveRank>=2?C.doubleRate:C.fire)*(this.activeBoost('rapid')?.63:1);
+    t.cool=enemy?s.delay+Math.random()*C.fireJitter:profile.cooldown*(this.activeBoost('rapid')?.63:1);
     this.audio.play('pump', enemy ? 0.18 : 0.58, enemy ? 0.66 : 1.15);
   }
   burst(x, y, kind = 0) {
