@@ -366,7 +366,8 @@ export class Game {
     this.burst(p.x, p.y, !enemy && (p.steel || twin) ? 5 : 4, t.d);
     t.cool=enemy?s.delay+Math.random()*C.fireJitter:profile.cooldown*(this.activeBoost('rapid')?.63:1);
     if (enemy) this.audio.play('fire_enemy', s.boss ? 0.44 : 0.24, s.boss ? 0.88 : 1.0);
-    else if (p.steel || twin || this.effectiveRank >= 2) this.audio.play('fire_heavy', 0.82, 0.96 + this.effectiveRank * 0.025);
+    else if (this.effectiveRank >= 3) this.audio.play('fire_max', 0.92, 0.98, 0.03);
+    else if (this.effectiveRank === 2 || p.steel || twin) this.audio.play('fire_heavy', 0.82, 1.035);
     else this.audio.play('fire', 0.74, 1.0);
   }
   burst(x, y, kind = 0, d = 0) {

@@ -3,7 +3,7 @@ const RESULT_TRACKS = new Set(['clear', 'gameover']);
 const MUSIC_VOLUME = 0.30;
 const SFX_VOLUME = 0.92;
 const SOUNDS = [
-  'fire', 'fire_heavy', 'fire_enemy',
+  'fire', 'fire_heavy', 'fire_max', 'fire_enemy',
   'hit_brick', 'hit_steel', 'break_steel', 'hit_armor', 'clash',
   'boom', 'boom_boss',
   'upgrade', 'shield', 'shield_on', 'freeze', 'fortify', 'anchor', 'boost', 'life',

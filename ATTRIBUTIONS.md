@@ -18,6 +18,7 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 |---|---|
 | fire | Cannon Fire (Thimras, OpenGameArt) + Impact Sounds & RPG Audio (Kenney, kenney.nl) |
 | fire_heavy | Cannon Fire (Thimras) + 25 CC0 Bang SFX (rubberduck) + Impact Sounds (Kenney) |
+| fire_max | Cannon Fire (Thimras) + 25 CC0 Bang SFX (rubberduck) + Impact Sounds (Kenney) |
 | fire_enemy | Dull Explosion (OpenGameArt) + 25 CC0 Bang SFX (rubberduck) |
 | hit_brick | 75 CC0 Breaking/Falling/Hit SFX (rubberduck) + Impact Sounds (Kenney) |
 | hit_steel | Impact Sounds (Kenney) + 75 CC0 Breaking/Falling/Hit SFX (rubberduck) |

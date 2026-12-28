@@ -1,3 +1,7 @@
+# Popeye Tank · v0.22
+
+- III. rütbe tank önceki son seviye atış sesini (`fire_heavy`) kullanır; IV. (son seviye) tank için daha derin baslı ve tok yeni top atış sesi (`fire_max.ogg`/`fire_max.mp3`) eklendi.
+
 # Popeye Tank · v0.21
 
 - Giriş/ana menü ekranı için ayrı denizci/liman orkestra müziği (`menu.ogg`/`menu.mp3`) eklendi. Giriş ekranında yalnızca menü müziği çalar; oyun başlayınca anında kesilip bölüm (`harbor`) veya boss (`boss`) müziği baştan devreye girer.
