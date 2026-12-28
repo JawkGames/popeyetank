@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.17',
+  surum: '0.18',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.16, // Çift sprite merkezleri arası 0.32 kare (önce 0.48).

@@ -1,3 +1,8 @@
+# Popeye Tank · v0.18
+
+- Yeni 16 parçalı şeffaf efekt atlası (`assets/art/fx.webp`) eklendi: normal/ağır namlu alevi, çelik delen mermi, tuğla kırılması, çelik sekme kıvılcımı, zırh darbe halkası, mermi çarpışması, dev boss/çapa şok dalgası, rütbe yükselme patlaması, çelik kale kilidi, can parıltısı, hız/seri atış/mıknatıs halesi ve meteor krateri.
+- Tüm sesler ve müzikler temiz, tok ve gerçekçi stüdyo CC0 kaynaklarıyla yenilendi (25 efekt + 2 döngüsel orkestra müziği `.ogg`/`.mp3`, toplam 27 ses): normal/ağır/düşman top ateşi, tuğla kırılması, çelik sekmesi, çelik kırılması, tok zırh vuruşu, mermi çarpışması, normal/boss patlaması, rütbe yükseltme, kalkan açılışı/engellemesi, buz dondurma, çelik siper kilidi, çapa bombası, destek aktivasyonu, ek can, boss savaş borusu, meteor, hayalet ışınlanma, oyuncu ölümü, orkestra zafer fanfarı, bakır üflemeli oyun sonu, arayüz tıklaması ve normal/boss arenası arasında yumuşak geçişli orkestra müzikleri. `AudioManager` ana dinamik sıkıştırıcı ve hızlı tekrar koruması ile cızırtı/kırpmayı önler.
+
 # Popeye Tank · v0.17
 
 - Tank yükseltmesiyle kazanılan geçici kalkan 4 yerine 2 saniye. Yerdeki ıspanak ve reklam rütbe yükseltmesi aynı süreyi kullanır; mevcut daha uzun kalkanı kısaltmaz.

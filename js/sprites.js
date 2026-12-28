@@ -2,7 +2,7 @@ import { bossTypes } from './config.js';
 // Generated bitmap artwork only. Canvas is used exclusively for compositing image pixels.
 export function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // Four independent directions in every vehicle row: Up, Right, Down, Left.
-export const manifest={player:[4,4],diver:[4,1],scoutmech:[4,4],viking:[4,4],bossSummoner:[4,3],bossMeteor:[4,3],bossCrusher:[4,3],bossFrost:[4,3],bossPhantom:[4,3],weather:[2,2],terrain:[4,4],bonus:[4,4],controls:[4,4]};
+export const manifest={player:[4,4],diver:[4,1],scoutmech:[4,4],viking:[4,4],bossSummoner:[4,3],bossMeteor:[4,3],bossCrusher:[4,3],bossFrost:[4,3],bossPhantom:[4,3],weather:[2,2],terrain:[4,4],fx:[4,4],bonus:[4,4],controls:[4,4]};
 const bossSheets=['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom'];
 const physical=[0,6,3,2,4,7];
 export function variant(type,hp=1,max=hp,rank=0){

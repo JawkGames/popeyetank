@@ -68,17 +68,20 @@ export class Game {
       case 'rank':
         // Uzun ödül asıl zırh kademesini artırır; kısa sadece mevcut bölüme ekler.
         if(long)this.rank=Math.min(3,this.rank+1);
-        this.flex=C.flex;h.shield=Math.max(h.shield,C.spin);break;
+        this.flex=C.flex;h.shield=Math.max(h.shield,C.spin);this.burst(h.x,h.y,10);break;
       case 'steel': this.fortify(period);break;
       case 'freeze': this.freeze=Math.max(this.freeze,long?12:b.time);if(long)this.freezePulse=24;break;
       case 'shield': if(!h.active&&this.lives>0)this.revive();h.shield=Math.max(h.shield,long?10:b.time);this.shieldRecharge=0;break;
       case 'bomb':
+        this.burst(h.x,h.y,11);
         for(const t of this.units){if(!t.active||!t.type)continue;if(!long&&Math.hypot(t.x-h.x,t.y-h.y)>5)continue;
-          if(tanks[t.type].boss){t.hp=Math.max(1,t.hp-(long?4:2));t.hurt=C.flash;this.burst(t.x,t.y)}else this.kill(t)}
+          if(tanks[t.type].boss){t.hp=Math.max(1,t.hp-(long?4:2));t.hurt=C.flash;this.burst(t.x,t.y,7)}else this.kill(t)}
         break;
-      case 'life':this.lives+=long?2:1;break;
+      case 'life':this.lives+=long?2:1;this.burst(h.x,h.y,13);break;
+      default:this.burst(h.x,h.y,10);break;
     }
-    this.audio.play(id==='life'?'life':'pickup');this.offerUntil=0;return true;
+    const sfx={rank:'upgrade',steel:'fortify',freeze:'freeze',shield:'shield_on',bomb:'anchor',life:'life'}[id]||'boost';
+    this.audio.play(sfx,0.82,1,0.02);this.offerUntil=0;return true;
   }
   // Yeni can, eski tankın tüm reklam desteklerini ve zırhını kaybeder.
   resetLife(){
@@ -103,6 +106,7 @@ export class Game {
   fortify(time) {
     this.wall(true);
     this.fort = Math.max(this.fort, time);
+    for (const idx of this.map.jousters) this.burst(idx % W, Math.floor(idx / W), 12);
   }
   next() {
     for (const list of [this.units, this.shots, this.effects, this.items])
@@ -212,16 +216,19 @@ export class Game {
         const {x,y}=t.portal;t.portal=null;
         if(this.map.open(x,y)&&!this.occupied(t,x,y)&&(!this.hero.active||!near(this.hero,x,y,2.1))){
           this.burst(t.x,t.y,3);t.x=x;t.y=y;t.last=-1;t.stuck=false;t.slide=0;this.burst(x,y,3);
+          this.audio.play('warp',0.64);
         }
       }
     }
     if(t.special<=0){
       t.special=Math.max(3.6,6.8-phase*.7);
       if(spec.special==='summon'){
+        let summoned=false;
         for(const x of (phase? [0,16,8]:[0,16])){
           if(t.callCount>=8+phase*2||this.count>=this.activeLimit||this.occupied(null,x,0))continue;
-          const u=free(this.units);if(!u)break;this.place(u,phase?7:1,x,0,2);u.maxHp=u.hp;this.count++;t.callCount++;this.burst(x,0,1);
+          const u=free(this.units);if(!u)break;this.place(u,phase?7:1,x,0,2);u.maxHp=u.hp;this.count++;t.callCount++;this.burst(x,0,1);summoned=true;
         }
+        if(summoned)this.audio.play('boss_horn',0.54,1.06,0.03);
       }else if(spec.special==='meteor'&&this.hero.active){
         const x=round(this.hero.x),y=round(this.hero.y);
         for(const [dx,dy] of [[0,0],[1,0],[-1,phase?1:0]].slice(0,phase?3:2)){
@@ -229,14 +236,17 @@ export class Game {
           if(!this.hazards.some(h=>h.x===cx&&h.y===cy))this.hazards.push({x:cx,y:cy,life:1.65,active:true});
         }
       }else if(spec.special==='charge'){
-        t.charge=1.65;t.shield=Math.max(t.shield,1.15);
+        t.charge=1.65;t.shield=Math.max(t.shield,1.15);this.audio.play('boss_horn',0.68,0.84,0.02);
       }else if(spec.special==='frost'&&this.hero.active){
         const x=round(this.hero.x),y=round(this.hero.y);
+        let cast=false;
         for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]].slice(0,phase?5:3)){
           const cx=x+dx,cy=y+dy;
-          if(this.map.open(cx,cy)&&!this.iceFields.some(f=>f.x===cx&&f.y===cy))
-            this.iceFields.push({x:cx,y:cy,delay:.9,life:5.9});
+          if(this.map.open(cx,cy)&&!this.iceFields.some(f=>f.x===cx&&f.y===cy)){
+            this.iceFields.push({x:cx,y:cy,delay:.9,life:5.9});cast=true;
+          }
         }
+        if(cast)this.audio.play('freeze',0.54,0.92);
       }else if(spec.special==='portal'&&!t.portal){
         // The destination is visibly marked before relocation. Never land on
         // the player, another tank, or a blocked cell.
@@ -350,17 +360,23 @@ export class Game {
         p.y += oy;
         q.x -= ox;
         q.y -= oy;
+        this.burst(q.x, q.y, !enemy && p.steel ? 5 : 4, t.d);
       }
     }
+    this.burst(p.x, p.y, !enemy && (p.steel || twin) ? 5 : 4, t.d);
     t.cool=enemy?s.delay+Math.random()*C.fireJitter:profile.cooldown*(this.activeBoost('rapid')?.63:1);
-    this.audio.play('pump', enemy ? 0.18 : 0.58, enemy ? 0.66 : 1.15);
+    if (enemy) this.audio.play('fire_enemy', s.boss ? 0.44 : 0.24, s.boss ? 0.88 : 1.0);
+    else if (p.steel || twin || this.effectiveRank >= 2) this.audio.play('fire_heavy', 0.82, 0.96 + this.effectiveRank * 0.025);
+    else this.audio.play('fire', 0.74, 1.0);
   }
-  burst(x, y, kind = 0) {
+  burst(x, y, kind = 0, d = 0) {
     const f = free(this.effects);
     if (!f) return;
     f.x = x;
     f.y = y;
     f.kind = kind;
+    f.d = d;
+    f.dur = kind === 4 || kind === 5 ? 0.18 : kind === 9 || kind === 11 ? 0.56 : kind >= 10 ? 0.52 : C.burst;
     f.age = 0;
     f.active = true;
   }
@@ -373,11 +389,14 @@ export class Game {
     this.count--;
     this.tally[t.type]++;
     this.award(tanks[t.type].points);
-    this.burst(t.x, t.y);
-    this.audio.play('boom', 0.46);
     if (tanks[t.type].boss) {
+      this.burst(t.x, t.y, 9);
       this.burst(t.x - 0.4, t.y - 0.3);
       this.burst(t.x + 0.4, t.y + 0.3);
+      this.audio.play('boom_boss', 0.9, 1, 0.02);
+    } else {
+      this.burst(t.x, t.y);
+      this.audio.play('boom', 0.68);
     }
     if (t.flash || tanks[t.type].boss) {
       const a = free(this.items);
@@ -392,9 +411,10 @@ export class Game {
   }
   hit(t) {
     if(!t.active)return;
-    if(!t.type&&this.activeBoost('shield')&&this.boostTimers.shield===Infinity&&t.shield<=0&&this.shieldRecharge<=0){this.shieldRecharge=10;this.burst(t.x,t.y,2);this.audio.play('shield');return;}
+    if(!t.type&&this.activeBoost('shield')&&this.boostTimers.shield===Infinity&&t.shield<=0&&this.shieldRecharge<=0){this.shieldRecharge=10;this.burst(t.x,t.y,6);this.audio.play('shield',0.64);return;}
     if (t.shield > 0) {
-      this.audio.play('shield', 0.38);
+      this.burst(t.x, t.y, 6);
+      this.audio.play('shield', 0.54);
       return;
     }
     t.hurt = C.flash;
@@ -402,20 +422,21 @@ export class Game {
     if(!t.type&&this.effectiveRank>0){
       if(this.boostScope('rank')==='stage'){delete this.boostTimers.rank;delete this.boostScopes.rank;}
       else {this.rank--;delete this.boostTimers.rank;delete this.boostScopes.rank;}
-      t.shield=C.armorGrace;this.flex=0;this.burst(t.x,t.y,2);this.audio.play('crash',.48);return;
+      t.shield=C.armorGrace;this.flex=0;this.burst(t.x,t.y,7);this.audio.play('hit_armor',0.74,0.92);return;
     }
     if (--t.hp) {
-      this.audio.play('crash', 0.48);
+      this.burst(t.x, t.y, 7);
+      this.audio.play('hit_armor', 0.64, tanks[t.type].boss ? 0.86 : 1.04);
       return;
     }
     if (t.type) {
       this.kill(t);
       return;
     }
-    this.burst(t.x, t.y);
+    this.burst(t.x, t.y, 9);
     t.active = false;
     this.resetLife();
-    this.audio.play('die');
+    this.audio.play('die', 0.88, 1, 0.02);
     if (--this.lives <= 0){this.lives=0;this.mode('over');}
     else {this.respawn=0;this.revive();}
   }
@@ -426,18 +447,30 @@ export class Game {
       left -= step;
       p.x += X[p.d] * step;
       p.y += Y[p.d] * step;
+      const gx = round(p.x), gy = round(p.y);
+      const prevTile = gx >= 0 && gy >= 0 && gx < W && gy < H ? this.map.type[gy * W + gx] : null;
       const wall = this.map.impact(p);
       if (wall) {
         p.active = false;
         if (wall === 'lost') {
           this.map.crushed = true;
           this.map.revision++;
+          this.burst(C.base, H - 1, 9);
+          this.audio.play('boom_boss', 0.92, 0.9, 0);
           this.mode('over');
           return;
         }
         if (wall !== 'edge') {
-          this.burst(p.x, p.y, 2);
-          this.audio.play(wall === 'metal' ? 'shield' : 'crash', 0.25);
+          if (wall === 'metal') {
+            this.burst(p.x, p.y, 6);
+            this.audio.play('hit_steel', p.enemy ? 0.22 : 0.48);
+          } else if (prevTile === 's') {
+            this.burst(p.x, p.y, 7);
+            this.audio.play('break_steel', p.enemy ? 0.28 : 0.58);
+          } else {
+            this.burst(p.x, p.y, 2);
+            this.audio.play('hit_brick', p.enemy ? 0.22 : 0.48);
+          }
         }
         return;
       }
@@ -445,7 +478,8 @@ export class Game {
         const q = this.shots[i];
         if (q.active && p.enemy !== q.enemy && near(q, p.x, p.y, C.intercept)) {
           p.active = q.active = false;
-          this.burst(p.x, p.y, 2);
+          this.burst(p.x, p.y, 8);
+          this.audio.play('clash', 0.44);
           return;
         }
       }
@@ -462,8 +496,10 @@ export class Game {
   take(a) {
     a.active = false;
     this.award(C.bonus);
-    this.audio.play(a.id === 5 ? 'life' : 'pickup');
-    this.power(powers[a.id]);
+    const name = powers[a.id];
+    const sfx = { spinach: 'upgrade', anchor: 'anchor', clock: 'freeze', shovel: 'fortify', shield: 'shield_on', life: 'life' }[name] || 'boost';
+    this.audio.play(sfx, 0.84, 1, 0.02);
+    this.power(name);
   }
   power(name) {
     const h = this.hero;
@@ -473,14 +509,17 @@ export class Game {
         if(this.rank===3&&this.boostScope('rank')==='stage'){delete this.boostTimers.rank;delete this.boostScopes.rank;}
         this.flex = C.flex;
         h.shield = Math.max(h.shield, C.spin);
+        this.burst(h.x, h.y, 10);
         break;
       case 'anchor':
+        this.burst(h.x, h.y, 11);
         for (const t of this.units)
           if (t.type && t.active) {
             // Çapa boss'u tek seferde yok etmez, ağır hasar verir.
             if (tanks[t.type].boss && t.hp > C.anchorBoss) {
               t.hp -= C.anchorBoss;
               t.hurt = C.flash;
+              this.burst(t.x, t.y, 7);
             } else this.kill(t);
           }
         break;
@@ -495,6 +534,7 @@ export class Game {
         break;
       case 'life':
         this.lives++;
+        this.burst(h.x, h.y, 13);
         break;
     }
   }
@@ -508,9 +548,9 @@ export class Game {
     this.time+=dt;
     for(const id of Object.keys(this.boostTimers))if(Number.isFinite(this.boostTimers[id]))this.boostTimers[id]=Math.max(0,this.boostTimers[id]-dt);
     this.shieldRecharge=Math.max(0,this.shieldRecharge-dt);
-    if(this.boostTimers.freeze===Infinity&&(this.freezePulse-=dt)<=0){this.freeze=Math.max(this.freeze,4);this.freezePulse=24;}
+    if(this.boostTimers.freeze===Infinity&&(this.freezePulse-=dt)<=0){this.freeze=Math.max(this.freeze,4);this.freezePulse=24;this.audio.play('freeze',0.48);}
     if(this.time>=this.offerNext||(this.danger()&&this.time>=this.offerNext-10)){this.offerNext=this.time+C.offerGap;this.offerUntil=this.time+C.offerTime;}
-    for(const h of this.hazards){h.life-=dt;if(h.life<=0&&h.active){h.active=false;this.burst(h.x,h.y);if(this.hero.active&&near(this.hero,h.x,h.y,.73))this.hit(this.hero);}}
+    for(const h of this.hazards){h.life-=dt;if(h.life<=0&&h.active){h.active=false;this.burst(h.x,h.y,14);this.audio.play('meteor',0.74);if(this.hero.active&&near(this.hero,h.x,h.y,.73))this.hit(this.hero);}}
     this.hazards=this.hazards.filter(h=>h.active);
     for(const f of this.iceFields){f.delay-=dt;f.life-=dt}
     this.iceFields=this.iceFields.filter(f=>f.life>0);
@@ -546,7 +586,7 @@ export class Game {
     }
     for (let i = 0; i < this.effects.length; i++) {
       const f = this.effects[i];
-      if (f.active && (f.age += dt) >= C.burst) f.active = false;
+      if (f.active && (f.age += dt) >= (f.dur || C.burst)) f.active = false;
     }
     if (this.hero.active && this.sent===this.waveGoal&&!this.count) this.mode('clear');
   }
