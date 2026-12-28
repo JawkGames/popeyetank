@@ -1,3 +1,8 @@
+# Popeye Tank · v0.24
+- İlk 5 boss korunur. Gelgit Amirali (30), Dinamo Kaptan (35), Demir Istakoz (40), Mürekkep Kraken (45) eklenir: 9'lu sonsuz döngü; 50. bölümde yeniden Korsan Taşıyıcı. İlk 4 yeni boss sırasıyla 36, 40, 44, 48 canla başlar; mevcut ölçekleme sürer.
+- Gelgit yatay sırayı önceden işaretler, Dinamo kaçılabilir enerji halkası kurar, Istakoz sınırlı sayıda kesilebilir onarım yapar, Kraken işaretli mürekkep bölgelerinde kısa süreli ateş engeli oluşturur. Açık kaçış alanı ve ayrı arenası vardır.
+- 4 yeni atlas × 12 bağımsız görsel (3 zırh evresi × 4 yön); toplam 40 tank varyantı / 160 yön görseli. Mevcut ses, reklâm, zemin ve kontroller korunmuştur.
+
 # Popeye Tank · v0.23
 
 - Arka planda ses kesme güçlendirildi: pencere odağı gidince (`blur`), sekme/uygulama arka plana alınınca (`visibilitychange`, `pagehide`, `freeze`, Capacitor `appStateChange`) hem müzik hem efekt kazancı anında sıfırlanıp `AudioContext` askıya alınır; geri dönünce devam eder.

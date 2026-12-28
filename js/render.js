@@ -16,6 +16,20 @@ export class Renderer{
  const blink=Math.floor(game.time/C.blink)%2;
  for(const h of game.hazards||[]){if(!h.active)continue;c.save();c.globalAlpha=.6+.4*Math.abs(Math.sin(game.time*12));a.draw(c,'terrain',14,(h.x+.5)*S,(h.y+.5)*S,S*1.6);c.restore()}
  for(const f of game.iceFields||[]){c.save();c.globalAlpha=f.delay>0?.42+.27*Math.abs(Math.sin(game.time*12)):.84;a.draw(c,'weather',1,(f.x+.5)*S,(f.y+.5)*S,S*1.36);c.restore()}
+ // Existing illustrated sprites compose the new boss telegraphs, never code-drawn substitute art.
+ for(const f of game.bossFields||[]){
+  if(!f.owner.active)continue;c.save();const warning=f.delay>0,blink=.30+.23*Math.abs(Math.sin(game.time*12));
+  c.globalAlpha=warning?blink:.82;
+  if(f.kind==='tide'){
+   for(let x=0;x<C.cols;x++)if(m.open(x,f.y))a.draw(c,'terrain',2,(x+.5)*S,(f.y+.5)*S,S*.98);
+  }else if(f.kind==='pulse'){
+   a.draw(c,'fx',7,(f.x+.5)*S,(f.y+.5)*S,S*f.radius*2);
+  }else if(f.kind==='ink'){
+   c.filter='brightness(.52) saturate(1.6) sepia(.7) hue-rotate(215deg)';
+   a.draw(c,'terrain',11,(f.x+.5)*S,(f.y+.5)*S,S*1.12);
+  }
+  c.restore();
+ }
  for(const t of game.units)if(t.active&&t.portal){c.save();c.globalAlpha=.64+.3*Math.abs(Math.sin(game.time*9));a.draw(c,'weather',2,(t.portal.x+.5)*S,(t.portal.y+.5)*S,S*1.7);c.restore()}
  for(let i=0;i<game.units.length;i++){const t=game.units[i];if(!t.active)continue;const x=(t.x+.5)*S,y=(t.y+.5)*S,spec=tanks[t.type],size=S*1.15*(spec.scale||1);
   const frozen=i>0&&game.freeze>0;
@@ -35,6 +49,7 @@ export class Renderer{
   if(frozen){c.save();c.globalAlpha=.9;a.draw(c,'weather',0,x,y,size*1.68);c.restore()}
   if(t.portal){c.save();c.globalAlpha=.75;a.draw(c,'weather',2,x,y,size*1.32);c.restore()}
   if(t.charge>0)a.draw(c,'terrain',13,x,y,size*1.28);
+  if(t.repair){c.save();c.globalAlpha=.7+.25*Math.sin(game.time*10);a.draw(c,'bonus',5,x,y-size*.56,size*.64);c.restore()}
  }
  c.drawImage(this.grass,0,0,W,H);
  for(const b of game.items)if(b.active&&(blink||b.life>C.warning))a.draw(c,'powers',b.id,(b.x+.5)*S,(b.y+.5)*S+Math.sin(game.time*6)*3,47);

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {Art,manifest,variant,directionalVariant} from '../js/sprites.js';
 const variants=[...Array.from({length:4},(_,rank)=>[0,1,1,rank]),[1,1,1,0],[7,1,1,0],
  ...[3,2,1].map(h=>[2,h,3,0]),...[4,3,2,1].map(h=>[3,h,4,0]),
- ...[4,5,6,8,9].flatMap(t=>[9,5,1].map(h=>[t,h,9,0]))];
-test('all 28 independent tank variants have four separate headings, no canvas rotate',()=>{
+ ...[4,5,6,8,9,10,11,12,13].flatMap(t=>[9,5,1].map(h=>[t,h,9,0]))];
+test('all 40 independent tank variants have four separate headings, no canvas rotate',()=>{
  const art=new Art(),used=new Set();
  for(const [name,[cols,rows]] of Object.entries(manifest))art.sheets[name]={width:cols*512,height:rows*512,name};
  for(const [type,hp,maxHp,rank] of variants){
@@ -18,14 +18,14 @@ test('all 28 independent tank variants have four separate headings, no canvas ro
    assert.deepEqual(draw,[art.sheets[name],d*512,row*512,512,512,5,15,50,50]);
   }
  }
- assert.equal(used.size,112);
+ assert.equal(used.size,160);
 });
 test('boss stage intro selects first separately painted up-facing view',()=>{
  const art=new Art();
- for(const name of ['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom'])art.sheets[name]={width:1536,height:1152,name};
- for(let i=0;i<15;i++){
+ for(const name of ['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom','bossTide','bossDynamo','bossRepair','bossInk'])art.sheets[name]={width:1536,height:1152,name};
+ for(let i=0;i<27;i++){
   let draw;art.draw({drawImage(...args){draw=args}},'bosses',i,40,40,80);
-  assert.equal(draw[0].name,['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom'][Math.floor(i/3)]);
+  assert.equal(draw[0].name,['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom','bossTide','bossDynamo','bossRepair','bossInk'][Math.floor(i/3)]);
   assert.equal(draw[1],0);assert.equal(draw[2],(i%3)*384);
  }
 });

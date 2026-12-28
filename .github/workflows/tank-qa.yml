@@ -1,7 +1,7 @@
 name: Tank web QA
 on:
   push:
-    branches: [main, tank-ui-qa, tank-boss-qa, tank-fire-qa, tank-steel-qa, tank-freeze-qa, tank-audio-qa]
+    branches: [main, tank-ui-qa, tank-boss-qa, tank-fire-qa, tank-steel-qa, tank-freeze-qa, tank-audio-qa, tank-new-boss-qa]
   workflow_dispatch:
 permissions:
   contents: read

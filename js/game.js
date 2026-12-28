@@ -96,7 +96,7 @@ export class Game {
   // Üs tehlikede mi (düşman üsse yakın) ya da son can mı: destek düğmesi yanar.
   danger() {
     if (this.lives <= 1) return true;
-    if(this.bossLevel)return this.hazards?.length>0||this.iceFields?.length>0||this.units.some(t=>t.active&&t.portal);
+    if(this.bossLevel)return this.hazards?.length>0||this.iceFields?.length>0||this.bossFields?.length>0||this.units.some(t=>t.active&&(t.portal||t.repair));
     for (let i = 1; i < this.units.length; i++) {
       const t = this.units[i];
       if (t.active && t.y >= H - 1 - C.danger && abs(t.x - C.base) <= C.danger) return true;
@@ -118,7 +118,7 @@ export class Game {
     const inherited=Object.keys(this.boostTimers||{}).filter(id=>this.boostScopes[id]==='life'&&this.activeBoost(id));
     this.boostTimers=Object.fromEntries(inherited.map(id=>[id,Infinity]));
     this.boostScopes=Object.fromEntries(inherited.map(id=>[id,'life']));
-    this.hazards=[];this.iceFields=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
+    this.hazards=[];this.iceFields=[];this.bossFields=[];this.offerNext=C.offerGap;this.offerUntil=0;this.freezePulse=0;this.shieldRecharge=0;
     this.tally = new Uint8Array(tanks.length);
     this.time = this.count = this.sent = this.spawn = this.freeze = this.fort = this.flex = this.respawn = 0;
     this.initial = this.score;
@@ -149,7 +149,7 @@ export class Game {
     t.walk = t.slide = t.hurt = 0;
     t.last = -1;
     t.flash = flash;
-    t.stuck=false;t.moving=false;t.special= t.type&&tanks[t.type].boss?4:0;t.charge=0;t.callCount=0;t.hitCooldown=0;t.portal=null;
+    t.stuck=false;t.moving=false;t.special= t.type&&tanks[t.type].boss?4:0;t.charge=0;t.callCount=0;t.hitCooldown=0;t.portal=null;t.repair=null;t.repairCount=0;t.cast=null;
   }
   occupied(t, x, y) {
     for (let i = 0; i < this.units.length; i++) {
@@ -220,6 +220,16 @@ export class Game {
         }
       }
     }
+    // The lobster visibly pauses to repair armor; a player hit interrupts the channel.
+    if(t.repair){
+      t.repair.delay-=dt;
+      if(t.repair.delay<=0){
+        t.hp=Math.min(t.maxHp,t.hp+t.repair.amount);t.repair=null;
+        this.burst(t.x,t.y,12);this.audio.play('life',.6);
+      }
+      return;
+    }
+    if(t.cast?.delay>0)return;
     if(t.special<=0){
       t.special=Math.max(3.6,6.8-phase*.7);
       if(spec.special==='summon'){
@@ -253,6 +263,30 @@ export class Game {
         const choices=[[2,2],[8,2],[14,2],[2,7],[8,6],[14,7],[5,10],[11,10]].filter(([x,y])=>
           this.map.open(x,y)&&!this.occupied(t,x,y)&&!near(t,x,y,3)&&(!this.hero.active||!near(this.hero,x,y,2.1)));
         if(choices.length){const [x,y]=choices[Math.floor(Math.random()*choices.length)];t.portal={x,y,delay:1.15}}
+      }else if(spec.special==='tide'&&this.hero.active){
+        const y=round(this.hero.y);
+        this.bossFields.push({kind:'tide',owner:t,y,delay:1.4,life:1.95});
+        if(phase===2){
+          const second=y<H-1?y+1:y-1;
+          this.bossFields.push({kind:'tide',owner:t,y:second,delay:2,life:2.55});
+        }
+      }else if(spec.special==='pulse'){
+        const field={kind:'pulse',owner:t,x:t.x,y:t.y,radius:2.4+phase*.35,delay:1.55,life:2.1};
+        this.bossFields.push(field);t.cast=field;
+        this.audio.play('boss_horn',.48,1.14);
+      }else if(spec.special==='repair'){
+        if(t.hp<=t.maxHp-3&&t.repairCount<3){
+          t.repair={delay:2.35,amount:3+phase};t.repairCount++;
+          this.audio.play('upgrade',.40,.88);
+        }
+      }else if(spec.special==='ink'&&this.hero.active){
+        const x=round(this.hero.x),y=round(this.hero.y);
+        for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]].slice(0,phase?5:3)){
+          const cx=x+dx,cy=y+dy;
+          if(this.map.open(cx,cy)&&!this.bossFields.some(f=>f.kind==='ink'&&f.x===cx&&f.y===cy))
+            this.bossFields.push({kind:'ink',owner:t,x:cx,y:cy,delay:1,life:5.25});
+        }
+        this.audio.play('warp',.42,.72);
       }
     }
     if(t.charge>0&&t.hitCooldown<=0&&this.hero.active&&near(t,this.hero.x,this.hero.y,1.03)){
@@ -329,7 +363,7 @@ export class Game {
     t.moving = true;
   }
   shoot(t) {
-    if (t.cool > 0) return;
+    if (t.cool > 0 || (!t.type && this.bossFields.some(f=>f.kind==='ink'&&f.owner.active&&f.delay<=0&&near(t,f.x,f.y,.60)))) return;
     const enemy = t.type !== 0,
       s = tanks[t.type],
       profile = enemy ? null : rankFire[this.effectiveRank],
@@ -419,6 +453,7 @@ export class Game {
       return;
     }
     t.hurt = C.flash;
+    if(t.repair)t.repair=null;
     // Zırhlı oyuncu tek darbede ölmez: önce kısa ad zırhı, sonra asıl rütbe düşer.
     if(!t.type&&this.effectiveRank>0){
       if(this.boostScope('rank')==='stage'){delete this.boostTimers.rank;delete this.boostScopes.rank;}
@@ -539,6 +574,25 @@ export class Game {
         break;
     }
   }
+  tickBossFields(dt) {
+    for(const f of this.bossFields){
+      if(!f.owner.active)continue;
+      // Unreleased enemy specials pause with the enemy; released ink still expires.
+      if(this.freeze>0&&f.delay>0)continue;
+      const warning=f.delay>0;f.delay-=dt;f.life-=dt;
+      if(warning&&f.delay<=0){
+        if(f.kind==='tide'){
+          this.audio.play('meteor',.42,.88);
+          if(this.hero.active&&Math.abs(this.hero.y-f.y)<.50)this.hit(this.hero);
+        }else if(f.kind==='pulse'){
+          f.owner.cast=null;this.burst(f.x,f.y,9);this.audio.play('boom_boss',.54);
+          if(this.hero.active&&Math.hypot(this.hero.x-f.x,this.hero.y-f.y)<=f.radius)this.hit(this.hero);
+        }
+      }
+      if(this.state!=='play')break;
+    }
+    this.bossFields=this.bossFields.filter(f=>f.owner.active&&f.life>0);
+  }
   tick(input) {
     const dt = C.step;
     if (this.state === 'intro') {
@@ -555,6 +609,7 @@ export class Game {
     this.hazards=this.hazards.filter(h=>h.active);
     for(const f of this.iceFields){f.delay-=dt;f.life-=dt}
     this.iceFields=this.iceFields.filter(f=>f.life>0);
+    this.tickBossFields(dt);
     if(this.state!=='play')return;
     this.freeze-=dt;
     this.flex -= dt;
@@ -570,7 +625,7 @@ export class Game {
       t.hurt -= dt;
       if(i&&tanks[t.type].boss)this.bossTick(t,dt);
       if(this.state!=='play')return;
-      if(t.portal)continue;
+      if(t.portal||t.repair||t.cast?.delay>0)continue;
       this.move(t,i?this.ai(t):input.dir,dt);
       if (i || input.fire) this.shoot(t);
     }

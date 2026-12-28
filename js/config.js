@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.23',
+  surum: '0.24',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.16, // Çift sprite merkezleri arası 0.32 kare (önce 0.48).
@@ -111,6 +111,10 @@ export const tanks = [
   {id:'scout',speed:3.05,hp:1,shot:6.1,delay:1.65,points:150,color:'#df5030'},
   {id:'frostBoss',boss:true,special:'frost',scale:1.68,speed:1.25,hp:22,shot:6.5,delay:1.05,steel:true,twin:true,points:2800,color:'#65c9e9'},
   {id:'phantomBoss',boss:true,special:'portal',scale:1.68,speed:1.8,hp:22,shot:7,delay:.95,steel:true,twin:true,points:3000,color:'#8760be'},
+  {id:'tideBoss',boss:true,special:'tide',scale:1.68,speed:1.55,hp:26,shot:7,delay:1.02,steel:true,twin:true,points:3200,color:'#16a9b0'},
+  {id:'dynamoBoss',boss:true,special:'pulse',scale:1.70,speed:1.4,hp:28,shot:7.3,delay:1.05,steel:true,twin:true,points:3400,color:'#e99b24'},
+  {id:'repairBoss',boss:true,special:'repair',scale:1.72,speed:1.15,hp:30,shot:7.1,delay:.97,steel:true,twin:true,points:3600,color:'#e65232'},
+  {id:'inkBoss',boss:true,special:'ink',scale:1.67,speed:1.9,hp:32,shot:7.4,delay:.95,steel:true,twin:true,points:3800,color:'#344f80'},
 ];
 // Oyuncu rütbesi I–IV: önceki yükseltmelerden daha belirgin, kademeli arcade atış temposu.
 // Hız kare/sn, bekleme saniye, sınır tekli atışların eşzamanlı sayısı.
@@ -123,8 +127,8 @@ export const rankFire = Object.freeze([
 // Dalgalarda yalnız normal tanklar (1-3); boss ayrıca gelir.
 export const waves = ['1117111211', '1171217213', '1731213272', '2172321733', '3272137323'];
 export const powers = ['spinach','anchor','clock','shovel','shield','life'];
-// Every fifth stage rotates the five bosses. Scout keeps its original type ID.
-export const bossTypes = Object.freeze([4,5,6,8,9]);
+// Every fifth stage rotates the nine bosses. Original tank type IDs are stable.
+export const bossTypes = Object.freeze([4,5,6,8,9,10,11,12,13]);
 export function bossIndex(stage){
   return Math.max(0,Math.floor(stage/C.bossEvery)-1)%bossTypes.length;
 }

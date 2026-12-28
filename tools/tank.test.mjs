@@ -81,8 +81,8 @@ test('normal-stage central spawn always starts with steel exactly one cell below
   assert.equal(g.impact({x:8,y:1,d:2,enemy:true,steel:false}),'metal');assert.equal(g.type[C.cols+8],'s');
  }
 });
-test('five boss cycle preserves first three and introduces two distinct new arenas',()=>{
- assert.deepEqual(Array.from({length:10},(_,i)=>bossTypes[bossIndex((i+1)*5)]),[4,5,6,8,9,4,5,6,8,9]);
+test('nine boss cycle preserves the first five and adds four distinct arenas',()=>{
+ assert.deepEqual(Array.from({length:18},(_,i)=>bossTypes[bossIndex((i+1)*5)]),[4,5,6,8,9,10,11,12,13,4,5,6,8,9,10,11,12,13]);
  assert.notEqual(layout(20),layout(25));
 });
 test('rank spinach is exactly twice the original probability, other pickups remain available',()=>{
@@ -121,7 +121,7 @@ test('all four player ranks progressively increase real shot speed and cadence; 
  const g=frozenRun();g.boost('rank',false);g.shoot(g.hero);assert.equal(g.shots.find(p=>p.active).speed,13);
  g.next();g.shoot(g.hero);assert.equal(g.shots.find(p=>p.active).speed,8);
 });
-test('player and all five boss paired shots are symmetrical, closer and parallel in every heading',()=>{
+test('player and all nine boss paired shots are symmetrical, closer and parallel in every heading',()=>{
  for(const type of [0,...bossTypes])for(let d=0;d<4;d++){
   const g=frozenRun(),t=type?g.units[1]:g.hero;
   if(type)g.place(t,type,8,4,d);else{g.boost('double',true);t.d=d;}
@@ -207,4 +207,40 @@ test('player shots cannot damage base ring bricks or steel even with steel-pierc
  m.fort(true);
  assert.equal(m.impact({x:8,y:11,d:2,enemy:true,steel:true}),'wall');
  assert.notEqual(m.mask[11*C.cols+8],15);
+});
+
+test('four new arenas are distinct, base-free, spawn the assigned boss and clear without lingering fields',()=>{
+ const arenas=[30,35,40,45].map(layout);assert.equal(new Set(arenas).size,4);
+ for(const [stage,type] of [[30,10],[35,11],[40,12],[45,13]]){
+  const g=run(stage);g.launch();const b=g.units.find(u=>u.active&&u.type===type);assert.ok(b);assert.equal(g.bossType,type);assert.ok(!g.map.type.includes('H'));assert.ok(g.map.open(8,1));
+  g.kill(b);g.tick(input);assert.equal(g.state,'clear');assert.equal(g.bossFields.length,0);
+ }
+});
+test('tide row is telegraphed, avoidable and deals at most one hit per wave',()=>{
+ const g=run(30);g.launch();const b=g.units.find(u=>u.active&&u.type===10);
+ g.hero.x=8;g.hero.y=10;g.hero.shield=0;const lives=g.lives;
+ b.special=0;g.bossTick(b,.01);let [f]=g.bossFields;assert.equal(f.kind,'tide');assert.equal(f.y,10);assert.ok(f.delay>1);
+ g.tickBossFields(.7);assert.equal(g.lives,lives);g.hero.y=9;g.tickBossFields(.8);assert.equal(g.lives,lives);
+ g.bossFields=[];g.hero.y=10;b.special=0;g.bossTick(b,.01);g.tickBossFields(1.5);assert.equal(g.lives,lives-1);g.tickBossFields(.4);assert.equal(g.lives,lives-1);
+});
+test('dynamo pulse has a fixed warning and safe exterior; freeze pauses unreleased cast',()=>{
+ const g=run(35);g.launch();const b=g.units.find(u=>u.active&&u.type===11);
+ b.special=0;g.bossTick(b,.01);const f=b.cast;assert.equal(f.kind,'pulse');assert.ok(f.radius>=2.4);
+ g.freeze=2;const delay=f.delay;g.tickBossFields(1);assert.equal(f.delay,delay);
+ g.freeze=0;g.hero.shield=0;g.hero.x=0;g.hero.y=12;let lives=g.lives;g.tickBossFields(1.6);assert.equal(g.lives,lives);assert.equal(b.cast,null);
+ b.special=0;g.bossTick(b,.01);g.hero.x=b.x;g.hero.y=b.y;g.tickBossFields(1.6);assert.equal(g.lives,lives-1);
+});
+test('iron lobster repair is interruptible, capped and never exceeds initial armor',()=>{
+ const g=run(40);g.launch();const b=g.units.find(u=>u.active&&u.type===12);
+ b.hp-=8;b.special=0;g.bossTick(b,.01);assert.ok(b.repair);const hp=b.hp;g.hit(b);assert.equal(b.repair,null);assert.equal(b.hp,hp-1);
+ for(let i=0;i<2;i++){b.hp=b.maxHp-8;b.special=0;g.bossTick(b,.01);assert.ok(b.repair);g.bossTick(b,2.4);assert.ok(b.hp>b.maxHp-8&&b.hp<=b.maxHp);assert.equal(b.repair,null)}
+ b.hp-=8;b.special=0;g.bossTick(b,.01);assert.equal(b.repair,null);assert.equal(b.repairCount,3);
+});
+test('ink blocks only firing inside an activated ink tile and expires',()=>{
+ const g=run(45);g.launch();const b=g.units.find(u=>u.active&&u.type===13);g.hero.x=8;g.hero.y=10;g.hero.d=0;
+ b.special=0;g.bossTick(b,.01);const f=g.bossFields.find(f=>f.x===8&&f.y===10);assert.ok(f&&f.delay>0);
+ g.shoot(g.hero);assert.ok(g.shots.some(p=>p.active&&!p.enemy));g.shots.forEach(p=>p.active=false);g.hero.cool=0;
+ g.tickBossFields(1.1);g.shoot(g.hero);assert.ok(!g.shots.some(p=>p.active&&!p.enemy));
+ g.hero.x=8;g.hero.y=12;g.shoot(g.hero);assert.ok(g.shots.some(p=>p.active&&!p.enemy));
+ g.tickBossFields(5);assert.equal(g.bossFields.length,0);
 });

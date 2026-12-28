@@ -76,6 +76,10 @@ export function bossLayout(stage) {
   if(kind===2){for(const x of [5,11])put(x,6,'i')}
   if(kind===3){for(const x of [2,5,11,14])for(const y of [5,7])put(x,y,'i');for(const x of [6,10])put(x,3,'b')}
   if(kind===4){for(const x of [2,14])for(const y of [6,7])put(x,y,'g');for(const x of [7,9])put(x,9,'s')}
+  if(kind===5){for(const x of [2,14])for(const y of [4,7,10])put(x,y,'w');for(const x of [5,11])put(x,6,'b')}
+  if(kind===6){for(const x of [4,12])for(const y of [5,7])put(x,y,'s');for(const x of [2,14])put(x,9,'i')}
+  if(kind===7){for(const x of [5,11])for(const y of [4,7])put(x,y,'b');for(const x of [2,14])put(x,10,'s')}
+  if(kind===8){for(const x of [2,5,11,14])for(const y of [5,8])put(x,y,'g');for(const x of [6,10])put(x,2,'b')}
   return cells.join('');
 }
 function rand(stage,y,salt){let n=(Math.imul(stage>>>0,0x9e3779b1)^Math.imul(y+1,0x85ebca6b)^salt)>>>0;n^=n>>>16;n=Math.imul(n,0x7feb352d)>>>0;n^=n>>>15;return (n>>>0)/4294967296}

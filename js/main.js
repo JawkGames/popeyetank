@@ -75,7 +75,7 @@ function icon(name, index, size) {
 }
 function soundIcon(){const n=audio.soundState;$('sound').replaceChildren(icon('controls',[6,7,8][n],60));$('sound').setAttribute('aria-label',t(['soundAll','soundFX','soundOff'][n]));}
 function unitIcon(type,hp,size,rank=0){const cv=hidpiCanvas(size);art.icon(cv.getContext('2d'),type,hp,size/2,size/2,size,rank);return cv}
-function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom'][bossTypes.indexOf(type)]||'boss')}
+function bossName(type){return t(['bossSummoner','bossMeteor','bossCrusher','bossFrost','bossPhantom','bossTide','bossDynamo','bossRepair','bossInk'][bossTypes.indexOf(type)]||'boss')}
 function words() {
   for (const el of document.querySelectorAll('[data-word]')) el.textContent = t(el.dataset.word);
   $('best').textContent='★ '+t('best')+' '+save.hiScore; $('play').textContent=save.highestStage>1?t('continueStage',{n:save.highestStage}):t('play');$('restartCampaign').hidden=save.highestStage===1;$('restartCampaign').textContent=t('play');
@@ -168,6 +168,7 @@ function display(state) {
       title(t('stage') + ' ' + game.stage);
       panel.append(game.bossLevel?icon('bosses',bossTypes.indexOf(game.bossType)*3,125):icon('terrain',5,106));
       line(game.bossLevel?bossName(game.bossType)+' · '+t('bossArena'):t('ready'));
+      if(game.bossLevel&&bossTypes.indexOf(game.bossType)>=5)line(t('bossAbility'+tanks[game.bossType].special));
       break;
     case 'play':
       // Ödüllü canla devam etmek intro ekranını atlar; sonuç müziğini kes.

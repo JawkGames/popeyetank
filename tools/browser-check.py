@@ -82,12 +82,16 @@ with sync_playwright() as pw:
  assert all(result[i][0]>result[i-1][0] and result[i][1]<result[i-1][1] for i in range(1,4)),result
  passed.append('real game rank cadence and compact twin projectiles')
  p.evaluate("()=>{let g=window.__TANK_QA;g.next();g.state='play';g.spawn=Infinity;g.hero.shield=0;}");assert p.evaluate("window.__TANK_QA.activeBoost('double')&&!window.__TANK_QA.activeBoost('rank')");p.evaluate("()=>{let g=window.__TANK_QA;g.rank=1;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.effectiveRank===0&&window.__TANK_QA.lives===3&&window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.hero.shield=0;g.hit(g.hero);}");assert p.evaluate("window.__TANK_QA.lives===2&&window.__TANK_QA.hero.active&&!window.__TANK_QA.activeBoost('double')");p.evaluate("()=>{let g=window.__TANK_QA;g.lives=1;g.hero.shield=0;g.hit(g.hero);}");p.wait_for_function("window.__TANK_QA.state==='over'");assert p.locator('#shade').is_visible();passed.append('armor downgrade, immediate respawn, support reset and final game over')
- for stage in (5,10,15,20,25):
+ for stage in (5,10,15,20,25,30,35,40,45):
   p.evaluate("n=>window.__TANK_QA.start(false,n)",stage);p.wait_for_function("window.__TANK_QA.state==='play'");p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.type===window.__TANK_QA.bossType)");
   assert p.evaluate("!window.__TANK_QA.map.type.includes('H')");assert p.locator('#bossInfo').is_visible()
-  p.evaluate("()=>{let g=window.__TANK_QA,t=g.units.find(t=>t.active&&t.type===g.bossType);t.special=0;}")
+  p.evaluate("()=>{let g=window.__TANK_QA,t=g.units.find(t=>t.active&&t.type===g.bossType);if(g.stage===40)t.hp-=8;t.special=0;}")
   if stage==20:p.wait_for_function("window.__TANK_QA.iceFields.length>0")
   if stage==25:p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.portal)")
+  if stage==30:p.wait_for_function("window.__TANK_QA.bossFields.some(f=>f.kind==='tide')")
+  if stage==35:p.wait_for_function("window.__TANK_QA.bossFields.some(f=>f.kind==='pulse')")
+  if stage==40:p.wait_for_function("window.__TANK_QA.units.some(t=>t.active&&t.repair)")
+  if stage==45:p.wait_for_function("window.__TANK_QA.bossFields.some(f=>f.kind==='ink')")
   p.wait_for_timeout(300);p.screenshot(path=f'/tmp/tank-boss-{stage}-qa.png')
   passed.append('boss arena '+str(stage))
  # Reproduce the owner's 2048×945 screenshot plus common landscape phones.
