@@ -142,7 +142,10 @@ function languages() {
     group.append(el);
   }
 }
+let lastDisplayState = null;
 function display(state) {
+  const previous = lastDisplayState;
+  lastDisplayState = state;
   const home = state === 'menu';
   $('match').hidden = home;
   $('home').hidden = !home;
@@ -160,11 +163,15 @@ function display(state) {
   const menu = () => game.mode('menu');
   switch (state) {
     case 'intro':
-      audio.setMusic?.(game.bossLevel ? 'boss' : 'harbor');
+      audio.setMusic?.(game.bossLevel ? 'boss' : 'harbor', previous === 'menu');
       if (game.bossLevel) audio.play('boss_horn', 0.68, 0.92, 0);
       title(t('stage') + ' ' + game.stage);
       panel.append(game.bossLevel?icon('bosses',bossTypes.indexOf(game.bossType)*3,125):icon('terrain',5,106));
       line(game.bossLevel?bossName(game.bossType)+' · '+t('bossArena'):t('ready'));
+      break;
+    case 'play':
+      // Ödüllü canla devam etmek intro ekranını atlar; sonuç müziğini kes.
+      audio.setMusic?.(game.bossLevel ? 'boss' : 'harbor');
       break;
     case 'boost': {
       title(t('boost'));panel.classList.add('boost-panel');button('×',back).className='close';
@@ -191,7 +198,7 @@ function display(state) {
       button(t('menu'), menu);
       break;
     case 'clear': {
-      audio.play('clear', 0.86, 1, 0);
+      audio.setMusic('clear');
       title(t('clear'));
       const row = document.createElement('div');
       row.className = 'tally';
@@ -238,7 +245,7 @@ function display(state) {
       break;
     }
     case 'over':
-      audio.play('gameover', 0.86, 1, 0);
+      audio.setMusic('gameover');
       title(t('gameover'));
       line(t('score') + '  ' + game.score + '   ★  ' + t('best') + '  ' + save.hiScore);
       const msg = line(game.used ? '' : t('extraLife'));

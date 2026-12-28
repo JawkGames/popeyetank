@@ -119,6 +119,27 @@ with sync_playwright() as pw:
   q.wait_for_timeout(80)
   q.screenshot(path=f'/tmp/tank-2k-direction-{heading}-qa.png')
  passed.append('2K high-density board and four independent player directions')
+ # Real AudioContext and actual result UI transitions, using the existing audio files.
+ q.wait_for_function("['harbor','boss','clear','gameover'].every(n=>window.__TANK_QA.audio.buffers.get(n))&&window.__TANK_QA.audio.track",timeout=20000)
+ q.evaluate("""()=>{const g=window.__TANK_QA,a=g.audio,proto=AudioBufferSourceNode.prototype;
+ window.__musicEvents=[];window.__oldTrack=a.track;
+ const oldStop=proto.stop,oldStart=proto.start;
+ proto.stop=function(...args){if(this.loop)window.__musicEvents.push(['stop']);return oldStop.apply(this,args)};
+ proto.start=function(...args){if(this.loop)window.__musicEvents.push(['start',args[1]]);return oldStart.apply(this,args)};
+ g.mode('clear');}""")
+ assert q.evaluate("()=>{const a=window.__TANK_QA.audio;return a.trackName==='clear'&&a.track.loop&&a.track.buffer===a.buffers.get('clear')&&a.track!==window.__oldTrack}")
+ assert q.evaluate("JSON.stringify(window.__musicEvents.slice(-2))===JSON.stringify([['stop'],['start',0]])")
+ q.wait_for_timeout(200);q.locator('#panel button.primary').click();q.wait_for_function("window.__TANK_QA.state==='play'")
+ assert q.evaluate("()=>{const a=window.__TANK_QA.audio;return a.trackName==='harbor'&&a.track.buffer===a.buffers.get('harbor')}")
+ assert q.evaluate("JSON.stringify(window.__musicEvents.slice(-2))===JSON.stringify([['stop'],['start',0]])")
+ q.evaluate("window.__TANK_QA.mode('over')")
+ assert q.evaluate("()=>{const a=window.__TANK_QA.audio;return a.trackName==='gameover'&&a.track.loop&&a.track.buffer===a.buffers.get('gameover')}")
+ assert q.evaluate("JSON.stringify(window.__musicEvents.slice(-2))===JSON.stringify([['stop'],['start',0]])")
+ q.locator('#panel button.primary').click();q.wait_for_function("window.__TANK_QA.state==='play'")
+ assert q.evaluate("()=>{const a=window.__TANK_QA.audio;return a.trackName==='harbor'&&a.track.buffer===a.buffers.get('harbor')}")
+ assert q.evaluate("JSON.stringify(window.__musicEvents.slice(-2))===JSON.stringify([['stop'],['start',0]])")
+ passed.append('real audio result tracks loop alone, next stage and rewarded continue restart music at zero')
+
  assert not err,err;assert not bad,bad
  b.close()
 s.shutdown()

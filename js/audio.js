@@ -1,4 +1,7 @@
-const MUSIC_TRACKS = new Set(['harbor', 'boss']);
+const MUSIC_TRACKS = new Set(['harbor', 'boss', 'clear', 'gameover']);
+const RESULT_TRACKS = new Set(['clear', 'gameover']);
+const MUSIC_VOLUME = 0.30;
+const SFX_VOLUME = 0.92;
 const SOUNDS = [
   'fire', 'fire_heavy', 'fire_enemy',
   'hit_brick', 'hit_steel', 'break_steel', 'hit_armor', 'clash',
@@ -87,8 +90,8 @@ export class AudioManager {
 
   applyVolumes() {
     if (!this.ctx) return;
-    this.sfxGain.gain.value = this.settings.muted ? 0 : 0.92;
-    this.musicGain.gain.value = this.settings.muted || this.settings.musicOff ? 0 : 0.30;
+    this.sfxGain.gain.value = this.settings.muted ? 0 : SFX_VOLUME;
+    this.musicGain.gain.value = this.settings.muted || this.settings.musicOff ? 0 : MUSIC_VOLUME;
   }
 
   /** 0 = hepsi açık, 1 = müzik kapalı, 2 = hepsi kapalı */
@@ -115,44 +118,49 @@ export class AudioManager {
     }
   }
 
-  /** Normal bölüm / menü ile boss arenası müziği arasında yumuşak geçiş yapar */
-  setMusic(name = 'harbor') {
+  /** Tek müzik kanalı: sonuç ekranı ve oyun müziği asla üst üste çalmaz. */
+  setMusic(name = 'harbor', restart = false) {
     if (!MUSIC_TRACKS.has(name)) return;
-    if (this.trackName === name && this.track) return;
+    if (this.trackName === name && this.track && !restart) return;
+    // Yeni dosya henüz çözülmemiş olsa bile eski şarkıyı hemen kes.
     this.trackName = name;
+    this._stopTrack();
     if (!this.ctx) return;
     const buf = this.buffers.get(name);
     if (buf) this._startTrack(name, buf);
   }
 
-  _startTrack(name, buf) {
-    const now = this.ctx.currentTime;
-    if (this.track && this.trackGain) {
-      const oldSrc = this.track, oldGain = this.trackGain;
-      try {
-        oldGain.gain.cancelScheduledValues(now);
-        oldGain.gain.setValueAtTime(oldGain.gain.value, now);
-        oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
-        oldSrc.stop(now + 0.48);
-      } catch (_) {}
+  _stopTrack() {
+    const src = this.track, gain = this.trackGain;
+    this.track = this.trackGain = null;
+    if (src) {
+      try { src.stop(); } catch (_) {}
+      try { src.disconnect(); } catch (_) {}
     }
-    const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(1, now + 0.45);
-    g.connect(this.musicGain);
+    if (gain) {
+      try { gain.disconnect(); } catch (_) {}
+    }
+  }
 
+  _startTrack(name, buf) {
+    // Eski, geç tamamlanan bir decode callback'i artık müzik başlatamaz.
+    if (!this.ctx || this.trackName !== name || this.track) return;
+    const g = this.ctx.createGain();
+    // Önceki sonuç efektinin ses düzeyini koru; üç kademeli ses düğmesi
+    // artık sonuç müziğini de normal müzik kanalından kontrol eder.
+    g.gain.value = RESULT_TRACKS.has(name) ? (0.86 * SFX_VOLUME / MUSIC_VOLUME) : 1;
+    g.connect(this.musicGain);
     const s = this.ctx.createBufferSource();
     s.buffer = buf;
     s.loop = true;
     s.connect(g);
-    s.start(now);
     this.track = s;
     this.trackGain = g;
-    this.trackName = name;
+    s.start(this.ctx.currentTime, 0);
   }
 
   play(name, vol = 1, rate = 1, jitter = 0.04) {
-    if (!this.ctx || this.settings.muted || this.hidden) return;
+    if (MUSIC_TRACKS.has(name) || !this.ctx || this.settings.muted || this.hidden) return;
     const buf = this.buffers.get(name);
     if (!buf) return;
     const now = performance.now();

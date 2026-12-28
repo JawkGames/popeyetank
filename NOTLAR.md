@@ -1,3 +1,8 @@
+# Popeye Tank · v0.20
+
+- Zafer ve kaybetme kayıtları tek müzik kanalında döngüye alındı. Sonuç ekranına girince normal veya boss müziği anında kesilir, sonuç kaydı tekrar eder. Yeni bölüm, yeniden başlama, ödüllü canla devam veya ana menüde sonuç müziği kesilir ve uygun oyun müziği baştan çalar. Duraklatma/ayar ve reklam aralarında ses tercihi korunur.
+- Üç kademeli ses düğmesi sonuç müziklerini de kontrol eder. OGG/MP3 kayıtları ve diğer efektler aynen korunmuştur.
+
 # Popeye Tank · v0.19
 
 - Kaybetme (`gameover`), tank seviye atlama (`upgrade`) ve bölüm geçme (`clear`) sesleri çocuksu/karikatür tonundan çıkarılıp ciddi, tok, sinematik orkestra ve ağır zırh-hidrolik CC0 kayıtlarıyla yenilendi.
