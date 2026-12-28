@@ -30,6 +30,7 @@ export class Tiles {
       i = y * W + x;
     if (x < 0 || y < 0 || x >= W || y >= H) return 'edge';
     const t = this.type[i];
+    if (!this.arena && !p.enemy && ring.includes(i) && (t === 'b' || t === 's')) return 'metal';
     if (t === 'b') {
       const bit = 1 << ((p.x >= x ? 1 : 0) + (p.y >= y ? 2 : 0));
       // Merkezden geçen atış kalan yarıya da temas eder.

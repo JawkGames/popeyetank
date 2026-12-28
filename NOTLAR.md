@@ -1,3 +1,10 @@
+# Popeye Tank · v0.23
+
+- Arka planda ses kesme güçlendirildi: pencere odağı gidince (`blur`), sekme/uygulama arka plana alınınca (`visibilitychange`, `pagehide`, `freeze`, Capacitor `appStateChange`) hem müzik hem efekt kazancı anında sıfırlanıp `AudioContext` askıya alınır; geri dönünce devam eder.
+- Kazanma (`clear`, 30 sn) ve kaybetme (`gameover`, 39 sn) müzikleri tam uzunluklu orkestra parçalarıyla yenilendi.
+- 2. ve 3. seviye top atış sesleri (`fire_max` ve `fire_heavy`) yer değiştirdi.
+- Oyuncu atışları (çelik delme açık olsa bile) korunan üssün çevresindeki 5 siper karesini (tuğla veya çelik) kıramaz; düşman atışları normal şekilde kırabilir.
+
 # Popeye Tank · v0.22
 
 - III. rütbe tank önceki son seviye atış sesini (`fire_heavy`) kullanır; IV. (son seviye) tank için daha derin baslı ve tok yeni top atış sesi (`fire_max.ogg`/`fire_max.mp3`) eklendi.

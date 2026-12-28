@@ -283,13 +283,18 @@ function background(hidden) {
   }
   audio.setBackground(hidden || ads.busy);
 }
-window.addEventListener('blur', pause);
+window.addEventListener('blur', () => background(true));
+window.addEventListener('focus', () => {
+  if (!document.hidden) background(false);
+});
 window.addEventListener('tankback', back);
 window.addEventListener('pagehide', () => background(true));
 window.addEventListener('pageshow', () => background(document.hidden));
 document.addEventListener('visibilitychange', () => background(document.hidden));
+document.addEventListener('freeze', () => background(true));
 document.addEventListener('pause', () => background(true));
 document.addEventListener('resume', () => background(false));
+window.Capacitor?.Plugins?.App?.addListener?.('appStateChange', ({ isActive }) => background(!isActive));
 $('pause').onclick = pause;
 $('boostOffer').onclick=$('boostB').onclick = () => {
   if (busy || (game.state !== 'play' && game.state !== 'intro')) return;

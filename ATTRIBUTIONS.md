@@ -12,6 +12,8 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 | menu | [Merchants and Sea Salt](https://opengameart.org/content/merchants-and-sea-salt) | NBJDLukasAbsolute | CC0 1.0 |
 | harbor | [Battle Theme A](https://opengameart.org/content/battle-theme-a) | cynicmusic | CC0 1.0 |
 | boss | [Boss Battle Music (Epic Boss Battle Seamlessly Looping)](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | CC0 1.0 |
+| clear | [Medieval: Victory Theme](https://opengameart.org/content/medieval-victory-theme) | RandomMind | CC0 1.0 |
+| gameover | [Medieval: Defeat Theme](https://opengameart.org/content/medieval-defeat-theme) | RandomMind | CC0 1.0 |
 
 ### Sound Effects
 | File | Sources (all CC0 1.0) |
@@ -39,8 +41,6 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 | meteor | 50 CC0 Sci-Fi SFX & 25 CC0 Bang SFX (rubberduck) + Impact Sounds (Kenney) |
 | warp | 50 CC0 Sci-Fi SFX (rubberduck) |
 | die | Cannon Hit (Thimras) + Impact Sounds & Interface Sounds (Kenney) |
-| clear | [Victory](https://opengameart.org/content/victory) (celestialghost8, OpenGameArt) + Impact Sounds (Kenney) |
-| gameover | [Game Over Theme — No Hope](https://opengameart.org/content/game-over-theme) (CleytonKauffman, OpenGameArt) + Impact Sounds (Kenney) + 50 CC0 Sci-Fi SFX (rubberduck) |
 | click | Interface Sounds (Kenney) |
 
 ## Artwork

@@ -189,3 +189,22 @@ test('a boss can also spawn during global freeze and its special cooldown does n
  assert.equal(g.shots.filter(p=>p.active&&p.enemy).length,0);
  g.freeze=0;tick(g,.3);assert.ok(t.special<4);
 });
+test('player shots cannot damage base ring bricks or steel even with steel-piercing, while enemies still can',()=>{
+ const m=new Tiles(1);
+ const ringCoords=[[7,12],[9,12],[7,11],[8,11],[9,11]];
+ for(const fortified of [false,true]){
+  m.fort(fortified);
+  for(const [x,y] of ringCoords){
+   const i=y*C.cols+x,beforeType=m.type[i],beforeMask=m.mask[i];
+   assert.equal(m.impact({x,y,d:2,enemy:false,steel:false}),'metal');
+   assert.equal(m.impact({x,y,d:2,enemy:false,steel:true}),'metal');
+   assert.equal(m.type[i],beforeType);assert.equal(m.mask[i],beforeMask);
+  }
+ }
+ m.fort(false);
+ assert.equal(m.impact({x:8,y:11,d:2,enemy:true,steel:false}),'wall');
+ assert.notEqual(m.mask[11*C.cols+8],15);
+ m.fort(true);
+ assert.equal(m.impact({x:8,y:11,d:2,enemy:true,steel:true}),'wall');
+ assert.notEqual(m.mask[11*C.cols+8],15);
+});

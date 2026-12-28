@@ -45,7 +45,8 @@ test('sound modes, ad/background suspension, restart and SFX keep one independen
  a.play('gameover');assert.equal(sources.length,1);
  a.play('click',.6,1,0);assert.equal(sources.length,2);assert.equal(sources[1].loop,undefined);
  assert.equal(a.cycleSound(),2);assert.equal(a.sfxGain.gain.value,0);
- a.setBackground(true);assert.equal(ctx.state,'suspended');a.setBackground(false);assert.equal(ctx.state,'running');assert.equal(a.track,loss);
  assert.equal(a.cycleSound(),0);assert.ok(a.musicGain.gain.value>0);
+ a.setBackground(true);assert.equal(ctx.state,'suspended');assert.equal(a.musicGain.gain.value,0);assert.equal(a.sfxGain.gain.value,0);
+ a.setBackground(false);assert.equal(ctx.state,'running');assert.ok(a.musicGain.gain.value>0&&a.sfxGain.gain.value>0);assert.equal(a.track,loss);
  a.setMusic('harbor');const first=a.track;a.setMusic('harbor',true);assert.ok(first.stopped);assert.notEqual(a.track,first);
 });

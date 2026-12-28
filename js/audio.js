@@ -90,8 +90,8 @@ export class AudioManager {
 
   applyVolumes() {
     if (!this.ctx) return;
-    this.sfxGain.gain.value = this.settings.muted ? 0 : SFX_VOLUME;
-    this.musicGain.gain.value = this.settings.muted || this.settings.musicOff ? 0 : MUSIC_VOLUME;
+    this.sfxGain.gain.value = this.hidden || this.settings.muted ? 0 : SFX_VOLUME;
+    this.musicGain.gain.value = this.hidden || this.settings.muted || this.settings.musicOff ? 0 : MUSIC_VOLUME;
   }
 
   /** 0 = hepsi açık, 1 = müzik kapalı, 2 = hepsi kapalı */
@@ -108,11 +108,18 @@ export class AudioManager {
   }
 
   setBackground(hidden) {
-    this.hidden = hidden;
+    this.hidden = !!hidden;
     if (!this.ctx) return;
+    this.applyVolumes();
     try {
-      if (hidden) this.ctx.suspend();
-      else this.ctx.resume();
+      if (this.hidden) this.ctx.suspend();
+      else {
+        this.ctx.resume();
+        if (!this.track && this.trackName) {
+          const buf = this.buffers.get(this.trackName);
+          if (buf) this._startTrack(this.trackName, buf);
+        }
+      }
     } catch (_) {
       /* yok say */
     }
@@ -146,9 +153,7 @@ export class AudioManager {
     // Eski, geç tamamlanan bir decode callback'i artık müzik başlatamaz.
     if (!this.ctx || this.trackName !== name || this.track) return;
     const g = this.ctx.createGain();
-    // Önceki sonuç efektinin ses düzeyini koru; üç kademeli ses düğmesi
-    // artık sonuç müziğini de normal müzik kanalından kontrol eder.
-    g.gain.value = RESULT_TRACKS.has(name) ? (0.86 * SFX_VOLUME / MUSIC_VOLUME) : 1;
+    g.gain.value = RESULT_TRACKS.has(name) ? 1.15 : 1;
     g.connect(this.musicGain);
     const s = this.ctx.createBufferSource();
     s.buffer = buf;
