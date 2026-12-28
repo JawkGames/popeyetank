@@ -1,3 +1,7 @@
+# Popeye Tank · v0.27
+
+- 16 dilin hepsi tamamlandı: her dil dosyasında İngilizcedeki 75 anahtarın tamamı var (kontrol modu, destek kartları, 9 boss adı ve uyarıları, ses düğmesi, devam). Eski `{n} s` biçimli destek adları güncel adlarla değiştirildi.
+
 # Popeye Tank · v0.26
 
 - Kurulum ve mağaza ikonu, kullanıcının gönderdiği özgün 2048×2048 saydam Popeye Tank logosunun doğrudan boyutlandırılmış haliyle değiştirildi. Çizim, renk, yazı ve içerik aynen korundu; Android maskesine sığması için yalnızca kenar payı ayarlandı.
