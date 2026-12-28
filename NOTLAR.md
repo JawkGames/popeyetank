@@ -1,3 +1,7 @@
+# Popeye Tank · v0.19
+
+- Kaybetme (`gameover`), tank seviye atlama (`upgrade`) ve bölüm geçme (`clear`) sesleri çocuksu/karikatür tonundan çıkarılıp ciddi, tok, sinematik orkestra ve ağır zırh-hidrolik CC0 kayıtlarıyla yenilendi.
+
 # Popeye Tank · v0.18
 
 - Yeni 16 parçalı şeffaf efekt atlası (`assets/art/fx.webp`) eklendi: normal/ağır namlu alevi, çelik delen mermi, tuğla kırılması, çelik sekme kıvılcımı, zırh darbe halkası, mermi çarpışması, dev boss/çapa şok dalgası, rütbe yükselme patlaması, çelik kale kilidi, can parıltısı, hız/seri atış/mıknatıs halesi ve meteor krateri.

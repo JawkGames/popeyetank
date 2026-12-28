@@ -25,7 +25,7 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 | clash | Impact Sounds (Kenney) + 75 CC0 Breaking/Falling/Hit SFX (rubberduck) |
 | boom | Cannon Hit (Thimras) + 25 CC0 Bang SFX (rubberduck) + Dull Explosion (OpenGameArt) |
 | boom_boss | Cannon Hit (Thimras) + Chunky Explosion (Joth) + 50 CC0 Sci-Fi SFX (rubberduck) |
-| upgrade | RPG Audio, Music Jingles & Impact Sounds (Kenney) |
+| upgrade | Impact Sounds & RPG Audio (Kenney) + Steam Release Sounds (bart) + SoundPack01 Upper01 (wobbleboxx, OpenGameArt) |
 | shield_on | Space Ship Shield Sounds (bart, OpenGameArt) + RPG Audio (Kenney) |
 | shield | Impact Sounds (Kenney) + Space Ship Shield Sounds (bart) |
 | freeze | Freeze Spell (artisticdude) + Ice Spells (bart) + Impact Sounds (Kenney) |
@@ -37,8 +37,8 @@ All filenames below include both `.ogg` and `.mp3` under `assets/audio`, mastere
 | meteor | 50 CC0 Sci-Fi SFX & 25 CC0 Bang SFX (rubberduck) + Impact Sounds (Kenney) |
 | warp | 50 CC0 Sci-Fi SFX (rubberduck) |
 | die | Cannon Hit (Thimras) + Impact Sounds & Interface Sounds (Kenney) |
-| clear | Classic Fanfare Lick (fvcalderan, OpenGameArt) + Music Jingles (Kenney) |
-| gameover | Game Over Trumpet SFX (0new4y, OpenGameArt) |
+| clear | [Victory](https://opengameart.org/content/victory) (celestialghost8, OpenGameArt) + Impact Sounds (Kenney) |
+| gameover | [Game Over Theme — No Hope](https://opengameart.org/content/game-over-theme) (CleytonKauffman, OpenGameArt) + Impact Sounds (Kenney) + 50 CC0 Sci-Fi SFX (rubberduck) |
 | click | Interface Sounds (Kenney) |
 
 ## Artwork
