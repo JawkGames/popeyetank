@@ -23,6 +23,20 @@ with sync_playwright() as pw:
  assert p.locator('#fleet canvas').count()==12;assert p.locator('#pad canvas').count()==4;assert p.locator('#fire svg').count()==0
  assert not p.locator('#full').is_visible() and p.locator('#pause').is_visible()
  p.screenshot(path='/tmp/tank-play-qa.png');passed.append('classic real gameplay and image-only controls')
+ # Compare actual board pixels after each of four separate steel impacts.
+ steel=p.evaluate("""async()=>{const g=window.__TANK_QA,m=g.map,i=25;
+ const cv=document.querySelector('#board canvas'),ctx=cv.getContext('2d'),scale=cv.width/884;
+ const saved={type:m.type[i],mask:m.mask[i],freeze:g.freeze,active:g.units.slice(1).map(t=>t.active)};
+ g.freeze=10;g.units.slice(1).forEach(t=>t.active=false);
+ m.type[i]='s';m.mask[i]=15;m.revision++;
+ const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const sample=()=>[0,1,2,3].map(q=>Array.from(ctx.getImageData(Math.floor((8+(q%2)*.5+.25)*52*scale),Math.floor((1+(q>>1)*.5+.25)*52*scale),1,1).data).join(','));
+ const stages=[];await frame();stages.push(sample());
+ for(let k=0;k<4;k++){m.impact({x:8,y:1,d:2,enemy:true,steel:true});await frame();stages.push(sample());}
+ m.type[i]=saved.type;m.mask[i]=saved.mask;m.revision++;g.freeze=saved.freeze;g.units.slice(1).forEach((t,j)=>t.active=saved.active[j]);
+ return stages.map(row=>row.filter((px,j)=>px===stages[4][j]).length)}""")
+ assert steel==[0,1,2,3,4],steel
+ passed.append('four steel quadrants disappear one by one on actual game canvas')
  # Real pointer/keyboard paths: change control in pause, arrows, floating
  # origin and thumb movement, both fingers (direction and fire), release.
  p.locator('#pause').click();p.locator('#controlModePause').click();assert p.locator('#pad').get_attribute('data-control')=='arrows'

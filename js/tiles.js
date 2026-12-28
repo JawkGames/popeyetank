@@ -39,7 +39,18 @@ export class Tiles {
       if (!this.mask[i]) this.type[i] = '.';
     } else if (t === 's') {
       if (!p.steel) return 'metal';
-      this.type[i] = '.';
+      // Önce atışın geldiği yüz ve temas ettiği çeyrek; sonra yanındaki
+      // çeyrek, ardından arkadaki ikisi. Her isabette tam bir çeyrek eksilir.
+      const horizontal = (p.d % 2) === 1;
+      const first = horizontal
+        ? (p.d === 3 ? 1 : 0) + (p.y >= y ? 2 : 0)
+        : (p.d === 0 ? 2 : 0) + (p.x >= x ? 1 : 0);
+      const side = horizontal ? 2 : 1, back = horizontal ? 1 : 2;
+      for (const q of [first, first ^ side, first ^ back, first ^ side ^ back]) {
+        const bit = 1 << q;
+        if (this.mask[i] & bit) { this.mask[i] &= ~bit; break; }
+      }
+      if (!this.mask[i]) this.type[i] = '.';
     } else if (t === 'H') return p.enemy ? 'lost' : 'metal';
     else return;
     this.revision++;

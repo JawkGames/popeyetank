@@ -8,7 +8,7 @@ export class Renderer{
  field(m){const c=this.back.getContext('2d'),g=this.grass.getContext('2d');this.transform(c);this.transform(g);this.map=m;this.version=m.revision;g.clearRect(0,0,W,H);
  const floor=this.art.pictures.floor;c.drawImage(floor,0,0,W,H);
  for(let i=0;i<m.type.length;i++){const x=((i%C.cols)+.5)*S,y=(Math.floor(i/C.cols)+.5)*S,t=m.type[i];if(t==='.')continue;
-  if(t==='b'){c.save();c.beginPath();for(let q=0;q<4;q++)if(m.mask[i]&(1<<q))c.rect(x-S/2+(q%2)*S/2,y-S/2+(q>>1)*S/2,S/2,S/2);c.clip();this.art.draw(c,'terrain',0,x,y,S);c.restore()}
+  if(t==='b'||t==='s'&&m.mask[i]!==15){c.save();c.beginPath();for(let q=0;q<4;q++)if(m.mask[i]&(1<<q))c.rect(x-S/2+(q%2)*S/2,y-S/2+(q>>1)*S/2,S/2,S/2);c.clip();this.art.draw(c,'terrain',t==='s'?1:0,x,y,t==='s'?S+1:S);c.restore()}
   else this.art.draw(t==='g'?g:c,'terrain',t==='H'&&m.crushed?6:'bswgiH'.indexOf(t),x,y,t==='g'?S+4:S+1)
  }
  }

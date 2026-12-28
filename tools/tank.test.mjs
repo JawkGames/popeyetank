@@ -135,3 +135,30 @@ test('player and all five boss paired shots are symmetrical, closer and parallel
   if(type)assert.equal(p.speed,tanks[type].shot);
  }
 });
+
+test('only three-life yellow mechanic can break steel among the regular enemies, bosses keep their ability',()=>{
+ for(const type of [1,2,3,7,...bossTypes]){
+  const g=frozenRun(),t=g.units[1];g.place(t,type,8,4,2);t.cool=0;g.shoot(t);
+  const shots=g.shots.filter(p=>p.active);
+  assert.ok(shots.length);assert.equal(!!shots[0].steel,type===2||bossTypes.includes(type));
+ }
+ assert.equal(tanks[2].hp,3);assert.equal(tanks[3].hp,4);
+});
+test('steel takes four separate quadrant hits in all directions; ordinary shots do not damage it',()=>{
+ for(let d=0;d<4;d++)for(const off of [-.21,.21]){
+  const m=new Tiles(1),x=8,y=1,i=y*C.cols+x;
+  const shot={d,enemy:true,steel:true,x:x+(d%2?0:off),y:y+(d%2?off:0)};
+  const ordinary={...shot,steel:false};
+  assert.equal(m.impact(ordinary),'metal');assert.equal(m.mask[i],15);assert.equal(m.revision,0);
+  const front=(d%2===1)?(d===3?1:0)+(off>0?2:0):(d===0?2:0)+(off>0?1:0);
+  const side=d%2?2:1,back=d%2?1:2;
+  let expected=15;
+  for(const q of [front,front^side,front^back,front^side^back]){
+   const rev=m.revision;expected&=~(1<<q);
+   assert.equal(m.impact(shot),'wall');assert.equal(m.mask[i],expected);assert.equal(m.revision,rev+1);
+   assert.equal(m.type[i],expected?'s':'.');assert.equal(m.open(x,y),!expected);
+   if(expected){assert.equal(m.impact(ordinary),'metal');assert.equal(m.mask[i],expected)}
+  }
+  assert.equal(m.impact(shot),undefined);
+ }
+});

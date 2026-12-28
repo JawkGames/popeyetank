@@ -10,7 +10,7 @@ export const AD_CONFIG = {
   afterRewardQuiet: 60,
 };
 export const C = {
-  surum: '0.15',
+  surum: '0.16',
   headScale: 1.6,
   bossEvery: 5,
   twinGap: 0.16, // Çift sprite merkezleri arası 0.32 kare (önce 0.48).
@@ -100,10 +100,10 @@ export const tanks = [
   { id: 'player', speed: 3.65, hp: 1, shot: 8, color: '#26b2ca' },
   // Normal: dalgıç tankı
   { id: 'diver', speed: 1.5, hp: 1, shot: 5, delay: 1.8, points: 100, color: '#2f9c8c' },
-  // Güçlü: makinist (pilot gözlüklü) tankı, hızlı ve iki vuruşluk
-  { id: 'mechanic', speed: 1.9, hp: 3, shot: 6.5, delay: 1.4, points: 200, color: '#9a5b34' },
-  // Daha güçlü: viking tankı, dört vuruşluk, çelik delen mermi
-  { id: 'viking', speed: 1.2, hp: 4, shot: 6, delay: 1.4, steel: true, points: 300, color: '#8a8f99' },
+  // Güçlü: sarı makinist, üç vuruşluk ve çelik kırabilen normal tank.
+  { id: 'mechanic', speed: 1.9, hp: 3, shot: 6.5, delay: 1.4, steel: true, points: 200, color: '#9a5b34' },
+  // Daha güçlü: viking tankı, dört vuruşluk; çeliği kıramaz.
+  { id: 'viking', speed: 1.2, hp: 4, shot: 6, delay: 1.4, points: 300, color: '#8a8f99' },
   // Boss tankları: aynı ekiplerin dev, kızıl-altın hâlleri. Her C.bossEvery bölümde dalganın son tankı.
   { id: 'diverBoss', boss: true, special:'summon', scale: 1.65, speed: 1.2, hp: 14, shot: 7, delay: 1.0, steel: true, twin: true, points: 1500, color: '#d8642c' },
   { id: 'mechanicBoss', boss: true, special:'meteor', scale: 1.65, speed: 1.7, hp: 18, shot: 8, delay: 0.85, steel: true, twin: true, points: 2000, color: '#d8642c' },

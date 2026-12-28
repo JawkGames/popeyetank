@@ -1,3 +1,8 @@
+# Popeye Tank · v0.16
+
+- Normal düşmanlarda çelik kırabilen tek tür üç canlı sarı makinisttir. Dört canlı Viking çeliği kıramaz; bosslar ve oyuncunun mevcut çelik delme özelliği korunur.
+- Her çelik delen mermi çelik karonun yalnız bir çeyreğini kırar. Dört ayrı isabetle tamamı yok olur; kalan parçalar tankı engeller. Normal mermiler çeliği hasarlamaz. Görsel de eksilen çeyreği gösterir.
+
 # Popeye Tank · v0.15
 
 ## v0.15
@@ -50,15 +55,15 @@
 |---|---:|---:|---:|---:|
 |Popeye (oyuncu)|3 hak|3,65|8 → 13|—|
 |Dalgıç (normal)|1|1,5|5|100|
-|Makinist (güçlü, hızlı)|2|2,4|6,5|200|
-|Viking (daha güçlü, çelik deler)|4|1,2|6|300|
+|Makinist (üç canlı, çelik kırar)|3|1,9|6,5|200|
+|Viking (dört canlı)|4|1,2|6|300|
 |Dalgıç boss|10|1,35|7 ×2|1500|
 |Makinist boss|12|2,0|8 ×2|2000|
 |Viking boss|16|1,1|7,5 ×2|2500|
 
 Boss: her 5. bölümde (5, 10, 15…) dalganın 20. tankı. Sırayla dalgıç, makinist, viking boss. 1,5 kat büyük çizilir, kızıl-altın renkli, üstünde can çubuğu var. İki namludan aynı anda ateş eder, çelik deler. Ölünce mutlaka güç bırakır. Çapa boss'a 4 hasar verir, tek başına öldürmez.
 
-Üs tek düşman isabetinde düşer. Tuğlanın dört parçası ayrı kırılır. Çeliği üçüncü yükseltme, viking ve bosslar deler. Mermiler sudan geçer. Sazlar tankları örter. Buzda 0,44 saniye kayma vardır.
+Üs tek düşman isabetinde düşer. Tuğlanın dört parçası ayrı kırılır. Çeliği üçüncü yükseltme, sarı makinist ve bosslar dörder parçaya ayırarak kırar. Mermiler sudan geçer. Sazlar tankları örter. Buzda 0,44 saniye kayma vardır.
 
 Her dördüncü düşman yanıp söner. Bıraktığı güç 16 saniye kalır ve 500 puan verir.
 
